@@ -1,0 +1,29 @@
+{
+  "name": "@gradle-graph/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "gradle-graph": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run",
+    "dev": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@gradle-graph/shared": "workspace:*",
+    "commander": "^12.0.0",
+    "fastify": "^4.0.0",
+    "p-limit": "^5.0.0",
+    "pino": "^8.0.0",
+    "pino-pretty": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.0.0"
+  }
+}
