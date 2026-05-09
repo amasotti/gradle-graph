@@ -19,8 +19,12 @@ export function findUiDist(): string | null {
   return null
 }
 
-export async function registerStatic(app: FastifyInstance): Promise<void> {
-  const root = findUiDist()
+export interface StaticOpts {
+  root?: string | null
+}
+
+export async function registerStatic(app: FastifyInstance, opts: StaticOpts = {}): Promise<void> {
+  const root = opts.root === undefined ? findUiDist() : opts.root
   if (root === null) {
     logger.warn('UI dist not found; skipping static handler. Run `pnpm build` to enable.')
     app.get('/', async (_req, reply) => {
