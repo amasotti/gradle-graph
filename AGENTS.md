@@ -88,7 +88,7 @@ A change without tests for changed logic is incomplete. Don't ask for permission
 
 ## Style
 
-- TypeScript strict everywhere. No `any` without an inline `// eslint-disable-next-line` and a one-line reason.
+- TypeScript strict everywhere. No `any` 
 - Prefer `interface` over `type` for object shapes; `type` for unions.
 - No default exports except in Vue SFCs.
 - Imports: `@gradle-graph/shared` for cross-package, relative within a package.

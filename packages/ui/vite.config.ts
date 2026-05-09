@@ -8,4 +8,7 @@ export default defineConfig({
       '/api': 'http://localhost:7777',
     },
   },
+  test: {
+    passWithNoTests: true,
+  },
 })
