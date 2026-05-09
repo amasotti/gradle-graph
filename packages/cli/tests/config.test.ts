@@ -66,7 +66,11 @@ describe('mergeConfig', () => {
 
   it('uses file values when flags absent', () => {
     const opts = mergeConfig(
-      { configurations: ['testRuntimeClasspath'], adapter: 'text', enrichment: { skipGroups: ['com.x'] } },
+      {
+        configurations: ['testRuntimeClasspath'],
+        adapter: 'text',
+        enrichment: { skipGroups: ['com.x'] },
+      },
       baseFlags
     )
     expect(opts.configurations).toEqual(['testRuntimeClasspath'])

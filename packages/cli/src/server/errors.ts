@@ -9,8 +9,5 @@ export interface ProblemDetails {
 }
 
 export function problem(reply: FastifyReply, body: ProblemDetails): FastifyReply {
-  return reply
-    .code(body.status)
-    .header('content-type', 'application/problem+json')
-    .send(body)
+  return reply.code(body.status).header('content-type', 'application/problem+json').send(body)
 }
