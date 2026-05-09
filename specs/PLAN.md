@@ -57,30 +57,30 @@ Reference: `specs/SPECS.md` for full design. `AGENTS.md` for working conventions
 
 ## Phase 5 — Metadata Enrichment
 
-- [ ] `packages/cli/src/enrichment/cache.ts` — read/write `~/.cache/gradle-graph/<g>/<a>/<v>.json`, schema `_v` field, version-bump invalidation
-- [ ] `packages/cli/src/enrichment/pom-cache.ts` — scan `~/.gradle/caches/modules-2/files-2.1/` for matching POM, extract description + licenses + scm URL
-- [ ] `packages/cli/src/enrichment/deps-dev.ts` — `GET https://api.deps.dev/v3/systems/maven/packages/<g>:<a>/versions/<v>`, map to `NodeMetadata`
-- [ ] `packages/cli/src/enrichment/enricher.ts` — orchestrate cache → local POM → deps.dev → Maven Central chain, `p-limit(8)` concurrency, failure = `{ status: 'unavailable' }`
-- [ ] Unit tests for cache read/write (temp dir), enricher fallthrough chain (mock HTTP)
+- [x] `packages/cli/src/enrichment/cache.ts` — read/write `~/.cache/gradle-graph/<g>/<a>/<v>.json`, schema `_v` field, version-bump invalidation
+- [x] `packages/cli/src/enrichment/pom-cache.ts` — scan `~/.gradle/caches/modules-2/files-2.1/` for matching POM, extract description + licenses + scm URL
+- [x] `packages/cli/src/enrichment/deps-dev.ts` — `GET https://api.deps.dev/v3/systems/maven/packages/<g>:<a>/versions/<v>`, map to `NodeMetadata`
+- [x] `packages/cli/src/enrichment/enricher.ts` — orchestrate cache → local POM → deps.dev → Maven Central chain, `p-limit(8)` concurrency, failure = `{ status: 'unavailable' }`
+- [x] Unit tests for cache read/write (temp dir), enricher fallthrough chain (mock HTTP)
 
 ---
 
 ## Phase 6 — HTTP Server
 
-- [ ] `packages/cli/src/server/server.ts` — Fastify instance, port discovery (7777→7799), graceful shutdown
-- [ ] `packages/cli/src/server/routes.ts` — `GET /api/health`, `GET /api/graph`, `GET /api/node/:id`; RFC 7807 error schema
-- [ ] `packages/cli/src/server/static.ts` — serve `dist/ui/` as static assets, SPA fallback to `index.html`
-- [ ] `packages/cli/tests/server/routes.test.ts` — inject requests, assert response shapes and status codes
+- [x] `packages/cli/src/server/server.ts` — Fastify instance, port discovery (7777→7799), graceful shutdown
+- [x] `packages/cli/src/server/routes.ts` — `GET /api/health`, `GET /api/graph`, `GET /api/node/:id`; RFC 7807 error schema
+- [ ] `packages/cli/src/server/static.ts` — serve `dist/ui/` as static assets, SPA fallback to `index.html` _(deferred to Phase 8 — UI dist does not exist yet)_
+- [x] `packages/cli/tests/server/routes.test.ts` — inject requests, assert response shapes and status codes
 
 ---
 
 ## Phase 7 — CLI Entry
 
-- [ ] `packages/cli/src/index.ts` — `commander.js` setup with all flags from `SPECS.md §10`
-- [ ] Config file loading: `.gradle-graph.json` / `.gradle-graph.yml`, CLI flags override
-- [ ] Pipeline wiring: detect → extract → enrich → build graph → start server → open browser (honours `--no-open`)
-- [ ] `--json` mode: print graph to stdout, no server
-- [ ] `--offline` mode: skip deps.dev + Maven Central, local cache only
+- [x] `packages/cli/src/index.ts` — `commander.js` setup with all flags from `SPECS.md §10`
+- [x] Config file loading: `.gradle-graph.json` / `.gradle-graph.yml`, CLI flags override
+- [x] Pipeline wiring: detect → extract → enrich → build graph → start server → open browser (honours `--no-open`)
+- [x] `--json` mode: print graph to stdout, no server
+- [x] `--offline` mode: skip deps.dev + Maven Central, local cache only
 
 ---
 
