@@ -14,7 +14,7 @@
     "build:embed-ui": "rm -rf packages/cli/ui-dist && cp -R packages/ui/dist packages/cli/ui-dist",
     "test": "pnpm -r test",
     "test:integration": "INTEGRATION=1 pnpm -r test:integration",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm build:shared && pnpm -r typecheck",
     "lint": "biome lint packages/",
     "format": "biome format packages/ --write",
     "check": "biome check packages/ --write"
