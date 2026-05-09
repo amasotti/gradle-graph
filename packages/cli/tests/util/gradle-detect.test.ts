@@ -83,6 +83,22 @@ include(":app", ":core", ":data")
     expect(result.modules).toEqual([':app', ':core', ':data'])
   })
 
+  it('parses multi-line include() from settings.gradle.kts', async () => {
+    await writeFile(join(dir, 'gradlew'), '#!/bin/sh')
+    await chmod(join(dir, 'gradlew'), 0o755)
+    const settings = `
+rootProject.name = "multi"
+include(
+    ":app",
+    ":core",
+    ":data"
+)
+`
+    await writeFile(join(dir, 'settings.gradle.kts'), settings)
+    const result = await detectGradleProject(dir)
+    expect(result.modules).toEqual([':app', ':core', ':data'])
+  })
+
   it('returns empty modules array for single-module project', async () => {
     await writeFile(join(dir, 'gradlew'), '#!/bin/sh')
     await chmod(join(dir, 'gradlew'), 0o755)

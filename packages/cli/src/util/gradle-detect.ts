@@ -51,7 +51,7 @@ async function readModules(projectPath: string): Promise<string[]> {
       const content = await readFile(settingsPath, 'utf8')
       const modules: string[] = []
       // Match: include(":module") or include(':module') or include("a", "b")
-      const re = /include\s*\(\s*((?:["'][^"']+["']\s*,?\s*)+)\)/g
+      const re = /include\s*\(\s*((?:["'][^"']+["']\s*,?\s*)+)\s*\)/g
       let m: RegExpExecArray | null
       while ((m = re.exec(content)) !== null) {
         const inner = m[1]
