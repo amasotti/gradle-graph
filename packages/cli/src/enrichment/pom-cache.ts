@@ -34,10 +34,19 @@ export function parsePomXml(xml: string): NodeMetadata {
   const description = extractXml(xml, 'description')
   const url = extractXml(xml, 'url')
   const scmUrl = extractXml(xml, 'url', 'scm') // <scm><url>
-  const licenseName = extractXml(xml, 'name', 'license')
-  const licenseUrl = extractXml(xml, 'url', 'license')
 
-  const licenses: License[] = licenseName ? [{ name: licenseName, url: licenseUrl }] : []
+  // Extract all <license> blocks from the <licenses> container
+  const licensesMatch = xml.match(/<licenses[^>]*>([\s\S]*?)<\/licenses>/i)
+  const licensesBlock = licensesMatch?.[1]
+  const licenses: License[] = []
+  if (licensesBlock) {
+    for (const match of licensesBlock.matchAll(/<license[^>]*>([\s\S]*?)<\/license>/gi)) {
+      const block = match[1]
+      const name = extractXml(block, 'name')
+      const licenseUrl = extractXml(block, 'url')
+      if (name) licenses.push({ name, url: licenseUrl ?? undefined })
+    }
+  }
 
   return {
     description: description ?? undefined,

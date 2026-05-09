@@ -24,7 +24,8 @@ export async function readCache(
       return undefined
     }
     const { _v: _, ...metadata } = entry
-    return metadata as NodeMetadata
+    // Coerce missing licenses field (defensive: cache file could be hand-edited)
+    return { ...metadata, licenses: metadata.licenses ?? [] } as NodeMetadata
   } catch {
     return undefined
   }
@@ -49,5 +50,10 @@ export async function writeCache(
 }
 
 function cachePath(group: string, artifact: string, version: string, cacheDir?: string): string {
-  return join(cacheDir ?? DEFAULT_CACHE_DIR, group, artifact, `${version}.json`)
+  const root = cacheDir ?? DEFAULT_CACHE_DIR
+  const resolved = join(root, group, artifact, `${version}.json`)
+  if (!resolved.startsWith(root + '/') && resolved !== root) {
+    throw new Error(`Invalid cache path components: ${group}/${artifact}/${version}`)
+  }
+  return resolved
 }
