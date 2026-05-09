@@ -155,11 +155,19 @@ export function useCytoscape(opts: UseCytoscapeOpts) {
   function select(id: string | null): void {
     const instance = cy.value
     if (instance === null) return
-    instance.elements().unselect()
+    instance.batch(() => {
+      instance.elements().unselect()
+      instance.elements().removeClass('faded')
+      if (id === null) return
+      const node = instance.getElementById(id)
+      if (node.length === 0) return
+      node.select()
+      const subtree = node.successors().union(node)
+      instance.elements().difference(subtree).addClass('faded')
+    })
     if (id !== null) {
       const node = instance.getElementById(id)
       if (node.length > 0) {
-        node.select()
         instance.animate({ center: { eles: node }, zoom: 1.2 }, { duration: 300 })
       }
     }

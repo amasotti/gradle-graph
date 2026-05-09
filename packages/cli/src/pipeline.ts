@@ -25,12 +25,16 @@ export async function runPipeline(opts: ResolvedOpts): Promise<void> {
 
   const adapter = pickAdapter(opts.adapter)
 
+  // If user didn't pass --module and the project has subprojects, scan all of them.
+  // Otherwise the root `:dependencies` task often returns nothing on multi-module setups.
+  const modules = opts.modules.length > 0 ? opts.modules : project.modules
+
   let raw: Awaited<ReturnType<DependencySource['extract']>>
   try {
     raw = await adapter.extract({
       projectPath: project.projectPath,
       configurations: opts.configurations,
-      modules: opts.modules,
+      modules,
       gradleArgs: opts.gradleArgs,
     })
   } catch (err) {

@@ -348,7 +348,7 @@ export class GradleTextAdapter implements DependencySource {
     }
 
     return {
-      modules: modules.map((m) => ({ name: m, path: m })),
+      modules: modules.map((m) => ({ name: m.replace(/^:/, ''), path: m })),
       nodes: Array.from(nodeMap.values()),
       edges,
       warnings,
