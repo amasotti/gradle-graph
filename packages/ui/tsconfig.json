@@ -14,7 +14,5 @@
     "forceConsistentCasingInFileNames": true
   },
   "include": ["src", "src/env.d.ts"],
-  "references": [
-    { "path": "../shared" }
-  ]
+  "references": [{ "path": "../shared" }]
 }

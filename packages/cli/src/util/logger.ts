@@ -24,7 +24,9 @@ function initLogFile(): string {
     return join(LOG_DIR, `${timestamp}.log`)
   } catch {
     const fallback = join(tmpdir(), `gradle-graph-${Date.now()}.log`)
-    process.stderr.write(`[gradle-graph] Cannot write log to ${LOG_DIR}, falling back to ${fallback}\n`)
+    process.stderr.write(
+      `[gradle-graph] Cannot write log to ${LOG_DIR}, falling back to ${fallback}\n`
+    )
     return fallback
   }
 }

@@ -18,10 +18,7 @@ export interface NodeMetadata {
   publishedAt?: string // ISO date string
 }
 
-export type MetadataResult =
-  | NodeMetadata
-  | { status: 'pending' }
-  | { status: 'unavailable' }
+export type MetadataResult = NodeMetadata | { status: 'pending' } | { status: 'unavailable' }
 
 // ── Internal model (server-side) ─────────────────────────────────────────────
 
