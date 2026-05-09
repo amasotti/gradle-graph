@@ -1,1 +1,17 @@
 .idea/
+
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# TS incremental build info
+*.tsbuildinfo
+
+# env files
+.env
+.env.local
+
+# OS
+.DS_Store
