@@ -11,15 +11,12 @@
     "test": "pnpm -r test",
     "test:integration": "INTEGRATION=1 pnpm -r test:integration",
     "typecheck": "pnpm -r typecheck",
-    "lint": "eslint packages/*/src --ext .ts,.vue",
-    "format": "prettier --write ."
+    "lint": "biome lint packages/",
+    "format": "biome format packages/ --write",
+    "check": "biome check packages/ --write"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^7.0.0",
-    "@typescript-eslint/parser": "^7.0.0",
-    "eslint": "^8.57.0",
-    "eslint-plugin-vue": "^9.0.0",
-    "prettier": "^3.0.0",
+    "@biomejs/biome": "^2.0.0",
     "typescript": "^5.4.0"
   }
 }
