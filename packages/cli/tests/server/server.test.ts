@@ -54,9 +54,9 @@ describe('startServer', () => {
     await startServer(first, { port: explicitPort, explicit: true })
 
     const second = track(createServer())
-    await expect(
-      startServer(second, { port: explicitPort, explicit: true })
-    ).rejects.toThrow(/EADDRINUSE/)
+    await expect(startServer(second, { port: explicitPort, explicit: true })).rejects.toThrow(
+      /EADDRINUSE/
+    )
   })
 
   it('throws a clear error when no port is free in the discovery range', async () => {
