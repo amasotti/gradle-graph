@@ -96,10 +96,10 @@ export function buildGraph(raw: RawGraph, projectName: string): Graph {
   return {
     projectName,
     generatedAt: new Date().toISOString(),
-    modules: raw.modules,
+    modules: [...raw.modules],
     nodes,
     edges,
-    warnings: raw.warnings,
+    warnings: [...raw.warnings],
   }
 }
 
