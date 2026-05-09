@@ -1,8 +1,10 @@
 import type { CytoscapeGraph } from '@gradle-graph/shared'
-import cytoscape, { type Core, type ElementDefinition } from 'cytoscape'
+import cytoscape, { type Core, type ElementDefinition, type LayoutOptions } from 'cytoscape'
 // @ts-expect-error — no shipped types
 import fcose from 'cytoscape-fcose'
 import { onBeforeUnmount, type Ref, ref, watch } from 'vue'
+
+export type LayoutName = 'fcose' | 'concentric' | 'breadthfirst'
 
 let registered = false
 function ensureRegistered(): void {
@@ -64,16 +66,42 @@ const STYLE: cytoscape.StylesheetStyle[] = [
   },
 ]
 
-const FCOSE_OPTS = {
-  name: 'fcose',
-  quality: 'default',
-  randomize: false,
-  animate: false,
-  nodeRepulsion: 8000,
-  idealEdgeLength: 80,
-  edgeElasticity: 0.45,
-  gravity: 0.25,
-  packComponents: true,
+function layoutOptions(name: LayoutName): LayoutOptions {
+  switch (name) {
+    case 'concentric':
+      return {
+        name: 'concentric',
+        animate: false,
+        concentric: (n: cytoscape.NodeSingular) => -((n.data('depth') as number) ?? 99),
+        levelWidth: () => 1,
+        minNodeSpacing: 30,
+        avoidOverlap: true,
+      } as unknown as LayoutOptions
+    case 'breadthfirst':
+      return {
+        name: 'breadthfirst',
+        animate: false,
+        directed: true,
+        spacingFactor: 1.1,
+        avoidOverlap: true,
+        padding: 20,
+      } as LayoutOptions
+    default:
+      return {
+        name: 'fcose',
+        quality: 'default',
+        randomize: true,
+        animate: false,
+        nodeRepulsion: 12000,
+        idealEdgeLength: 100,
+        edgeElasticity: 0.45,
+        gravity: 0.25,
+        nodeSeparation: 120,
+        packComponents: true,
+        tile: true,
+        uniformNodeDimensions: false,
+      } as unknown as LayoutOptions
+  }
 }
 
 function nodeSize(weight: number): number {
@@ -104,12 +132,21 @@ export interface UseCytoscapeOpts {
 export function useCytoscape(opts: UseCytoscapeOpts) {
   ensureRegistered()
   const cy = ref<Core | null>(null)
+  const currentLayout = ref<LayoutName>('fcose')
 
   function destroy(): void {
     if (cy.value !== null) {
       cy.value.destroy()
       cy.value = null
     }
+  }
+
+  function runLayout(name?: LayoutName): void {
+    const instance = cy.value
+    if (instance === null) return
+    if (name !== undefined) currentLayout.value = name
+    const visible = instance.elements().not('.hidden')
+    visible.layout(layoutOptions(currentLayout.value)).run()
   }
 
   watch(
@@ -121,7 +158,7 @@ export function useCytoscape(opts: UseCytoscapeOpts) {
         container,
         elements: toElements(graph),
         style: STYLE,
-        layout: FCOSE_OPTS as unknown as cytoscape.LayoutOptions,
+        layout: layoutOptions(currentLayout.value),
         wheelSensitivity: 0.2,
       })
       instance.on('tap', 'node', (evt) => opts.onSelect(evt.target.id() as string))
@@ -174,5 +211,5 @@ export function useCytoscape(opts: UseCytoscapeOpts) {
   }
 
   onBeforeUnmount(destroy)
-  return { cy, select }
+  return { cy, select, runLayout, currentLayout }
 }
