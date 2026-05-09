@@ -1,5 +1,5 @@
 import { access, constants, readFile } from 'node:fs/promises'
-import { join, basename } from 'node:path'
+import { basename, join } from 'node:path'
 import { logger } from './logger.js'
 
 export interface GradleProject {
@@ -50,16 +50,11 @@ async function readModules(projectPath: string): Promise<string[]> {
     try {
       const content = await readFile(settingsPath, 'utf8')
       const modules: string[] = []
-      // Match: include(":module") or include(':module') or include("a", "b")
       const re = /include\s*\(\s*((?:["'][^"']+["']\s*,?\s*)+)\s*\)/g
-      let m: RegExpExecArray | null
-      while ((m = re.exec(content)) !== null) {
+      for (const m of content.matchAll(re)) {
         const inner = m[1]
-        const nameRe = /["']([^"']+)["']/g
-        let nm: RegExpExecArray | null
-        while ((nm = nameRe.exec(inner)) !== null) {
+        for (const nm of inner.matchAll(/["']([^"']+)["']/g)) {
           const name = nm[1]
-          // Ensure leading colon
           modules.push(name.startsWith(':') ? name : `:${name}`)
         }
       }

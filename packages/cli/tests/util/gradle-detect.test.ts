@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { mkdtemp, writeFile, chmod } from 'node:fs/promises'
-import { join } from 'node:path'
+import { chmod, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { detectGradleProject } from '../../src/util/gradle-detect.js'
 
 describe('detectGradleProject', () => {
