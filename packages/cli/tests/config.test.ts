@@ -43,9 +43,14 @@ describe('loadConfigFile', () => {
     expect(cfg?.adapter).toBe('text')
   })
 
-  it('throws on malformed JSON', async () => {
+  it('throws "Failed to parse" on malformed JSON', async () => {
     await writeFile(join(dir, '.gradle-graph.json'), '{ not json')
-    await expect(loadConfigFile(dir)).rejects.toThrow(/Failed to read/)
+    await expect(loadConfigFile(dir)).rejects.toThrow(/Failed to parse/)
+  })
+
+  it('throws "Failed to parse" on malformed YAML', async () => {
+    await writeFile(join(dir, '.gradle-graph.yml'), '[unterminated\n  : value')
+    await expect(loadConfigFile(dir)).rejects.toThrow(/Failed to parse/)
   })
 })
 
@@ -62,6 +67,13 @@ describe('mergeConfig', () => {
     expect(opts.noCache).toBe(false)
     expect(opts.offline).toBe(false)
     expect(opts.json).toBe(false)
+    expect(opts.explicitPort).toBe(false)
+  })
+
+  it('explicitPort flag propagates', () => {
+    const opts = mergeConfig(undefined, { ...baseFlags, port: 8080, explicitPort: true })
+    expect(opts.port).toBe(8080)
+    expect(opts.explicitPort).toBe(true)
   })
 
   it('uses file values when flags absent', () => {

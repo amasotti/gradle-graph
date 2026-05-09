@@ -32,7 +32,10 @@ function initLogFile(): string {
 }
 
 const logFilePath = initLogFile()
-const isDev = process.stdout.isTTY
+// GRADLE_GRAPH_QUIET=1 (set by CLI for --json mode) forces file-only output
+// so structured stdout is not corrupted by pino-pretty in a TTY.
+const quiet = process.env.GRADLE_GRAPH_QUIET === '1'
+const isDev = process.stdout.isTTY && !quiet
 
 const streams = isDev
   ? multistream([
