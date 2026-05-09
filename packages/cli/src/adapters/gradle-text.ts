@@ -214,7 +214,6 @@ export function parseGradleOutput(
       if (!existing.configurations.includes(cfg)) {
         existing.configurations.push(cfg)
       }
-      // First requestedVersion wins; selectedVersion from last occurrence
       existing.selectedVersion = coord.selectedVersion
       if (coord.hasVersionConflict && !existing.hasVersionConflict) {
         existing.hasVersionConflict = true

@@ -63,6 +63,14 @@ describe('simple fixture', () => {
 describe('version-conflict fixture', () => {
   const result = parseGradleOutput(fixture('version-conflict.txt'), 'runtimeClasspath')
 
+  it('produces 3 nodes', () => {
+    expect(result.nodes).toHaveLength(3)
+  })
+
+  it('produces 2 edges', () => {
+    expect(result.edges).toHaveLength(2)
+  })
+
   it('spring-core node has hasVersionConflict: true', () => {
     const node = result.nodes.find((n) => n.artifact === 'spring-core')
     expect(node?.hasVersionConflict).toBe(true)
@@ -88,6 +96,14 @@ describe('version-conflict fixture', () => {
 describe('bom fixture', () => {
   const result = parseGradleOutput(fixture('bom.txt'), 'runtimeClasspath')
 
+  it('produces 2 nodes', () => {
+    expect(result.nodes).toHaveLength(2)
+  })
+
+  it('produces 0 edges', () => {
+    expect(result.edges).toHaveLength(0)
+  })
+
   it('spring-core node has no requestedVersion', () => {
     const node = result.nodes.find((n) => n.artifact === 'spring-core')
     expect(node).toBeDefined()
@@ -108,6 +124,14 @@ describe('bom fixture', () => {
 
 describe('star-omitted fixture', () => {
   const result = parseGradleOutput(fixture('star-omitted.txt'), 'runtimeClasspath')
+
+  it('produces 4 nodes', () => {
+    expect(result.nodes).toHaveLength(4)
+  })
+
+  it('produces 3 edges', () => {
+    expect(result.edges).toHaveLength(3)
+  })
 
   it('failureaccess appears exactly once as a node', () => {
     const nodes = result.nodes.filter((n) => n.artifact === 'failureaccess')
@@ -139,6 +163,14 @@ describe('star-omitted fixture', () => {
 
 describe('constraint fixture', () => {
   const result = parseGradleOutput(fixture('constraint.txt'), 'runtimeClasspath')
+
+  it('produces 2 nodes', () => {
+    expect(result.nodes).toHaveLength(2)
+  })
+
+  it('produces 1 edge', () => {
+    expect(result.edges).toHaveLength(1)
+  })
 
   it('(c) line does not produce an extra node — spring-core appears once', () => {
     const nodes = result.nodes.filter((n) => n.artifact === 'spring-core')
@@ -175,6 +207,14 @@ describe('constraint fixture', () => {
 describe('multi-config fixture', () => {
   const result = parseGradleOutput(fixture('multi-config.txt'), 'runtimeClasspath')
 
+  it('produces 5 nodes', () => {
+    expect(result.nodes).toHaveLength(5)
+  })
+
+  it('produces 2 edges', () => {
+    expect(result.edges).toHaveLength(2)
+  })
+
   it('guava node has both configurations', () => {
     const node = result.nodes.find((n) => n.artifact === 'guava')
     expect(node).toBeDefined()
@@ -205,6 +245,14 @@ describe('multi-config fixture', () => {
 
 describe('not-resolved fixture', () => {
   const result = parseGradleOutput(fixture('not-resolved.txt'), 'runtimeClasspath')
+
+  it('produces 1 node', () => {
+    expect(result.nodes).toHaveLength(1)
+  })
+
+  it('produces 0 edges', () => {
+    expect(result.edges).toHaveLength(0)
+  })
 
   it('optional-dep node is absent (skipped due to (n))', () => {
     const node = result.nodes.find((n) => n.artifact === 'optional-dep')
