@@ -1,0 +1,7 @@
+------------------------------------------------------------
+Root project 'not-resolved-app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- org.springframework:spring-core:6.1.2
+\--- com.example:optional-dep:1.0.0 (n)

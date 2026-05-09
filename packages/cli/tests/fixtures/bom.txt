@@ -1,0 +1,7 @@
+------------------------------------------------------------
+Root project 'bom-app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- org.springframework.boot:spring-boot-dependencies:3.2.0
+\--- org.springframework:spring-core -> 6.1.2

@@ -1,0 +1,12 @@
+------------------------------------------------------------
+Root project 'my-app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- org.springframework.boot:spring-boot-starter-web:3.2.0
+|    +--- org.springframework:spring-web:6.1.2
+|    |    \--- org.springframework:spring-core:6.1.2
+|    \--- org.springframework:spring-webmvc:6.1.2
+|         \--- org.springframework:spring-core:6.1.2 (*)
+\--- com.fasterxml.jackson.core:jackson-databind:2.16.1
+     \--- com.fasterxml.jackson.core:jackson-core:2.16.1

@@ -1,0 +1,8 @@
+------------------------------------------------------------
+Root project 'constraint-app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- org.springframework:spring-core:6.1.2 (c)
+\--- org.springframework.boot:spring-boot-starter:3.2.0
+     \--- org.springframework:spring-core:6.1.2

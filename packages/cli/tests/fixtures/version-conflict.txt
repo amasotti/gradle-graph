@@ -1,0 +1,9 @@
+------------------------------------------------------------
+Root project 'conflict-app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- org.springframework.boot:spring-boot-starter:3.2.0
+|    \--- org.springframework:spring-core:6.0.5 -> 6.1.2
+\--- org.springframework:spring-framework-bom:6.1.2
+     \--- org.springframework:spring-core:6.1.2

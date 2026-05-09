@@ -1,0 +1,10 @@
+------------------------------------------------------------
+Root project 'star-app'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- com.google.guava:guava:32.1.3-jre
+|    +--- com.google.guava:failureaccess:1.0.1
+|    \--- com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
+\--- com.google.guava:guava-parent:32.1.3-jre
+     \--- com.google.guava:failureaccess:1.0.1 (*)
