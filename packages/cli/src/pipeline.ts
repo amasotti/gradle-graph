@@ -59,7 +59,7 @@ export async function runPipeline(opts: ResolvedOpts): Promise<void> {
   registerRoutes(app, { graph, cytoscape })
   attachShutdown(app)
 
-  const port = await startServer(app, opts.port)
+  const port = await startServer(app, { port: opts.port, explicit: opts.explicitPort })
   const url = `http://127.0.0.1:${port}`
   logger.info({ url }, 'serving')
   process.stderr.write(`gradle-graph serving on ${url}\n`)

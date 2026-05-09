@@ -8,19 +8,30 @@ export function createServer(): FastifyInstance {
   return fastify({ loggerInstance: logger as unknown as FastifyBaseLogger })
 }
 
-export async function startServer(
-  app: FastifyInstance,
-  preferredPort: number = PORT_RANGE_START
-): Promise<number> {
-  const start = Math.max(PORT_RANGE_START, preferredPort)
-  for (let port = start; port <= PORT_RANGE_END; port++) {
+export interface StartOpts {
+  port: number
+  // when true, bind exactly to `port` and fail otherwise.
+  // when false (default), scan PORT_RANGE_START..PORT_RANGE_END if `port` is in that range.
+  explicit?: boolean
+}
+
+export async function startServer(app: FastifyInstance, opts: StartOpts): Promise<number> {
+  const { port, explicit = false } = opts
+
+  if (explicit) {
+    await app.listen({ port, host: '127.0.0.1' })
+    return port
+  }
+
+  const start = Math.max(PORT_RANGE_START, port)
+  for (let p = start; p <= PORT_RANGE_END; p++) {
     try {
-      await app.listen({ port, host: '127.0.0.1' })
-      return port
+      await app.listen({ port: p, host: '127.0.0.1' })
+      return p
     } catch (err) {
       const code = (err as NodeJS.ErrnoException).code
       if (code === 'EADDRINUSE') {
-        logger.debug({ port }, 'port in use, trying next')
+        logger.debug({ port: p }, 'port in use, trying next')
         continue
       }
       throw err
@@ -34,7 +45,11 @@ export async function startServer(
 export function attachShutdown(app: FastifyInstance): void {
   const close = async (signal: string): Promise<void> => {
     logger.info({ signal }, 'shutting down')
-    await app.close()
+    try {
+      await app.close()
+    } catch (err) {
+      logger.error({ err }, 'error during shutdown')
+    }
     process.exit(0)
   }
   process.once('SIGINT', () => void close('SIGINT'))
