@@ -104,6 +104,7 @@ export interface CytoscapeNodeData {
   id: NodeId
   label: string
   group: string
+  artifact: string
   version: string
   isModule: boolean
   hasConflict: boolean
@@ -127,15 +128,19 @@ export interface CytoscapeEdge {
   data: CytoscapeEdgeData
 }
 
+export interface CytoscapeElements {
+  nodes: CytoscapeNode[]
+  edges: CytoscapeEdge[]
+}
+
+export interface CytoscapeGraphMeta {
+  projectName: string
+  generatedAt: string
+  configurations: string[]
+  warnings: Warning[]
+}
+
 export interface CytoscapeGraph {
-  elements: {
-    nodes: CytoscapeNode[]
-    edges: CytoscapeEdge[]
-  }
-  meta: {
-    projectName: string
-    generatedAt: string
-    configurations: string[]
-    warnings: Warning[]
-  }
+  elements: CytoscapeElements
+  meta: CytoscapeGraphMeta
 }
