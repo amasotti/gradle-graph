@@ -56,6 +56,21 @@ describe('parsePomXml', () => {
     expect(result.licenses).toEqual([])
   })
 
+  it('dual-licensed POM — licenses has length 2 with both names', () => {
+    const xml = `<project>
+  <licenses>
+    <license><name>Apache-2.0</name></license>
+    <license><name>MIT</name></license>
+  </licenses>
+</project>`
+
+    const result = parsePomXml(xml)
+
+    expect(result.licenses).toHaveLength(2)
+    expect(result.licenses[0].name).toBe('Apache-2.0')
+    expect(result.licenses[1].name).toBe('MIT')
+  })
+
   it('repoUrl fallback: top-level url used when no scm block', () => {
     const xml = `<project>
   <url>https://fallback.com</url>

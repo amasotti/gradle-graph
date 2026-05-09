@@ -52,7 +52,7 @@ export async function writeCache(
 function cachePath(group: string, artifact: string, version: string, cacheDir?: string): string {
   const root = cacheDir ?? DEFAULT_CACHE_DIR
   const resolved = join(root, group, artifact, `${version}.json`)
-  if (!resolved.startsWith(root + '/') && resolved !== root) {
+  if (!resolved.startsWith(`${root}/`) && resolved !== root) {
     throw new Error(`Invalid cache path components: ${group}/${artifact}/${version}`)
   }
   return resolved
