@@ -6,6 +6,7 @@ import { enrichNodes } from './enrichment/enricher.js'
 import { buildGraph, toCytoscape } from './model/graph.js'
 import { registerRoutes } from './server/routes.js'
 import { attachShutdown, createServer, startServer } from './server/server.js'
+import { registerStatic } from './server/static.js'
 import { ExecError } from './util/exec.js'
 import { detectGradleProject } from './util/gradle-detect.js'
 import { logger } from './util/logger.js'
@@ -57,6 +58,7 @@ export async function runPipeline(opts: ResolvedOpts): Promise<void> {
 
   const app = createServer()
   registerRoutes(app, { graph, cytoscape })
+  await registerStatic(app)
   attachShutdown(app)
 
   const port = await startServer(app, { port: opts.port, explicit: opts.explicitPort })

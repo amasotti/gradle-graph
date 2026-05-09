@@ -7,7 +7,11 @@
   },
   "packageManager": "pnpm@11.0.9",
   "scripts": {
-    "build": "pnpm -r build",
+    "build": "pnpm build:shared && pnpm build:ui && pnpm build:embed-ui && pnpm build:cli",
+    "build:shared": "pnpm --filter @gradle-graph/shared build",
+    "build:ui": "pnpm --filter @gradle-graph/ui build",
+    "build:cli": "pnpm --filter @gradle-graph/cli build",
+    "build:embed-ui": "rm -rf packages/cli/ui-dist && cp -R packages/ui/dist packages/cli/ui-dist",
     "test": "pnpm -r test",
     "test:integration": "INTEGRATION=1 pnpm -r test:integration",
     "typecheck": "pnpm -r typecheck",

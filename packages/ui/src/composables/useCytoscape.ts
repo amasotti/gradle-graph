@@ -1,0 +1,170 @@
+import type { CytoscapeGraph } from '@gradle-graph/shared'
+import cytoscape, { type Core, type ElementDefinition } from 'cytoscape'
+// @ts-expect-error — no shipped types
+import fcose from 'cytoscape-fcose'
+import { onBeforeUnmount, type Ref, ref, watch } from 'vue'
+
+let registered = false
+function ensureRegistered(): void {
+  if (registered) return
+  cytoscape.use(fcose)
+  registered = true
+}
+
+const STYLE: cytoscape.StylesheetStyle[] = [
+  {
+    selector: 'node',
+    style: {
+      'background-color': '#94a3b8',
+      label: 'data(label)',
+      'font-size': 10,
+      color: '#0f172a',
+      'text-valign': 'bottom',
+      'text-margin-y': 4,
+      'text-outline-color': '#f8fafc',
+      'text-outline-width': 2,
+      width: 'data(size)',
+      height: 'data(size)',
+    },
+  },
+  {
+    selector: 'node[?isModule]',
+    style: { 'background-color': '#14b8a6', shape: 'round-rectangle' },
+  },
+  {
+    selector: 'node[depth = 1]',
+    style: { 'background-color': '#3b82f6' },
+  },
+  {
+    selector: 'node[?hasConflict]',
+    style: { 'border-width': 3, 'border-color': '#f97316' },
+  },
+  {
+    selector: 'node:selected',
+    style: { 'border-width': 4, 'border-color': '#0f172a' },
+  },
+  {
+    selector: 'edge',
+    style: {
+      width: 1,
+      'line-color': '#cbd5e1',
+      'curve-style': 'bezier',
+      'target-arrow-shape': 'triangle',
+      'target-arrow-color': '#cbd5e1',
+      opacity: 0.4,
+    },
+  },
+  {
+    selector: '.faded',
+    style: { 'background-opacity': 0.15, 'text-opacity': 0.2, opacity: 0.2 },
+  },
+  {
+    selector: '.hidden',
+    style: { display: 'none' },
+  },
+]
+
+const FCOSE_OPTS = {
+  name: 'fcose',
+  quality: 'default',
+  randomize: false,
+  animate: false,
+  nodeRepulsion: 8000,
+  idealEdgeLength: 80,
+  edgeElasticity: 0.45,
+  gravity: 0.25,
+  packComponents: true,
+}
+
+function nodeSize(weight: number): number {
+  return Math.sqrt(weight) * 8 + 12
+}
+
+function toElements(graph: CytoscapeGraph): ElementDefinition[] {
+  const els: ElementDefinition[] = []
+  for (const n of graph.elements.nodes) {
+    els.push({
+      group: 'nodes',
+      data: { ...n.data, size: nodeSize(n.data.weight) },
+    })
+  }
+  for (const e of graph.elements.edges) {
+    els.push({ group: 'edges', data: e.data })
+  }
+  return els
+}
+
+export interface UseCytoscapeOpts {
+  container: Ref<HTMLElement | null>
+  graph: Ref<CytoscapeGraph | null>
+  visibleIds: Ref<Set<string>>
+  onSelect: (id: string | null) => void
+}
+
+export function useCytoscape(opts: UseCytoscapeOpts) {
+  ensureRegistered()
+  const cy = ref<Core | null>(null)
+
+  function destroy(): void {
+    if (cy.value !== null) {
+      cy.value.destroy()
+      cy.value = null
+    }
+  }
+
+  watch(
+    [opts.container, opts.graph],
+    ([container, graph]) => {
+      destroy()
+      if (container === null || graph === null) return
+      const instance = cytoscape({
+        container,
+        elements: toElements(graph),
+        style: STYLE,
+        layout: FCOSE_OPTS as unknown as cytoscape.LayoutOptions,
+        wheelSensitivity: 0.2,
+      })
+      instance.on('tap', 'node', (evt) => opts.onSelect(evt.target.id() as string))
+      instance.on('tap', (evt) => {
+        if (evt.target === instance) opts.onSelect(null)
+      })
+      cy.value = instance
+    },
+    { immediate: true, flush: 'post' }
+  )
+
+  watch(
+    () => opts.visibleIds.value,
+    (ids) => {
+      const instance = cy.value
+      if (instance === null) return
+      instance.batch(() => {
+        instance.nodes().forEach((n) => {
+          if (ids.has(n.id())) n.removeClass('hidden')
+          else n.addClass('hidden')
+        })
+        instance.edges().forEach((e) => {
+          const visible = ids.has(e.source().id()) && ids.has(e.target().id())
+          if (visible) e.removeClass('hidden')
+          else e.addClass('hidden')
+        })
+      })
+    }
+  )
+
+  function select(id: string | null): void {
+    const instance = cy.value
+    if (instance === null) return
+    instance.elements().unselect()
+    if (id !== null) {
+      const node = instance.getElementById(id)
+      if (node.length > 0) {
+        node.select()
+        instance.animate({ center: { eles: node }, zoom: 1.2 }, { duration: 300 })
+      }
+    }
+  }
+
+  onBeforeUnmount(destroy)
+  return { cy, select }
+}

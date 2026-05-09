@@ -5,6 +5,7 @@ node_modules/
 
 # build output
 dist/
+packages/cli/ui-dist/
 
 # TS incremental build info
 *.tsbuildinfo
