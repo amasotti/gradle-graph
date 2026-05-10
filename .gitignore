@@ -21,6 +21,7 @@ packages/cli/ui-dist/
 
 docs/DISTRIBUTION.md
 artifacts/
+.superpowers/
 
 # Generated files (build artifacts, not source)
 *.generated.ts

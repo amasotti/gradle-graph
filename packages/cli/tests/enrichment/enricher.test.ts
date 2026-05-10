@@ -27,7 +27,7 @@ const readCacheMock = vi.mocked(readCache)
 const writeCacheMock = vi.mocked(writeCache)
 const readLocalPomMock = vi.mocked(readLocalPom)
 const fetchDepsDevMock = vi.mocked(fetchDepsDev)
-const fetchLatestVersionMock = vi.mocked(fetchLatestVersion)
+const _fetchLatestVersionMock = vi.mocked(fetchLatestVersion)
 const parsePomXmlMock = vi.mocked(parsePomXml)
 
 function makeNode(overrides: Partial<GraphNode> = {}): GraphNode {

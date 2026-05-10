@@ -97,10 +97,11 @@ describe('static handler', () => {
     )
 
     expect(root).toBe(join(homeDir, '.cache', 'gradle-graph', 'ui', 'test-build'))
-    expect(readFileSync(join(root!, 'index.html'), 'utf8')).toContain('embedded')
-    expect(readFileSync(join(root!, 'assets', 'app.js'), 'utf8')).toContain('embedded')
+    const rootDir = root as string
+    expect(readFileSync(join(rootDir, 'index.html'), 'utf8')).toContain('embedded')
+    expect(readFileSync(join(rootDir, 'assets', 'app.js'), 'utf8')).toContain('embedded')
 
-    writeFileSync(join(root!, 'index.html'), '<html><body>reused</body></html>')
+    writeFileSync(join(rootDir, 'index.html'), '<html><body>reused</body></html>')
 
     const reused = ensureEmbeddedUi(
       {
@@ -116,7 +117,7 @@ describe('static handler', () => {
     )
 
     expect(reused).toBe(root)
-    expect(readFileSync(join(root!, 'index.html'), 'utf8')).toContain('reused')
+    expect(readFileSync(join(rootDir, 'index.html'), 'utf8')).toContain('reused')
 
     rmSync(homeDir, { recursive: true, force: true })
   })
@@ -148,7 +149,7 @@ describe('static handler', () => {
     )
 
     expect(resolved).toBe(join(homeDir, '.cache', 'gradle-graph', 'ui', 'embedded-first'))
-    expect(readFileSync(join(resolved!, 'index.html'), 'utf8')).toContain('embedded')
+    expect(readFileSync(join(resolved as string, 'index.html'), 'utf8')).toContain('embedded')
 
     rmSync(homeDir, { recursive: true, force: true })
     rmSync(packagedRoot, { recursive: true, force: true })
