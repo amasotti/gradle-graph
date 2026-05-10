@@ -21,37 +21,37 @@ Reference: `specs/SPECS.md` for full design. `AGENTS.md` for working conventions
 
 ## Phase 1 — Shared Types
 
-- [ ] Define all core interfaces in `packages/shared/src/types.ts`:
+- [x] Define all core interfaces in `packages/shared/src/types.ts`:
   `NodeId`, `GraphNode`, `GraphEdge`, `Graph`, `NodeMetadata`, `License`,
   `ModuleInfo`, `Warning`, `RawNode`, `RawEdge`, `RawGraph`, `ExtractOpts`
-- [ ] Export all types from `packages/shared/src/index.ts`
-- [ ] Build shared package; confirm `cli` and `ui` can import from `@gradle-graph/shared`
+- [x] Export all types from `packages/shared/src/index.ts`
+- [x] Build shared package; confirm `cli` and `ui` can import from `@gradle-graph/shared`
 
 ---
 
 ## Phase 2 — CLI Utilities
 
-- [ ] `packages/cli/src/util/logger.ts` — pino logger, `--verbose` level switching, log-file rotation
-- [ ] `packages/cli/src/util/exec.ts` — `spawn` wrapper: streams stdout/stderr, rejects on non-zero exit, surfaces Gradle stderr verbatim
-- [ ] `packages/cli/src/util/gradle-detect.ts` — locate `gradlew`, read project name from `settings.gradle.kts`, enumerate submodules
-- [ ] Unit tests for `gradle-detect` (fixture directory trees, missing `gradlew` path)
+- [x] `packages/cli/src/util/logger.ts` — pino logger, `--verbose` level switching, log-file rotation
+- [x] `packages/cli/src/util/exec.ts` — `spawn` wrapper: streams stdout/stderr, rejects on non-zero exit, surfaces Gradle stderr verbatim
+- [x] `packages/cli/src/util/gradle-detect.ts` — locate `gradlew`, read project name from `settings.gradle.kts`, enumerate submodules
+- [x] Unit tests for `gradle-detect` (fixture directory trees, missing `gradlew` path)
 
 ---
 
 ## Phase 3 — Adapter Interface + Text Parser
 
-- [ ] `packages/cli/src/adapters/types.ts` — `DependencySource` interface (`name`, `isAvailable`, `extract`)
-- [ ] Capture real `./gradlew :dependencies` output for Gradle 7, 8, 9 into `packages/cli/tests/fixtures/` (normal, BOM-driven, version-conflict, multi-module, project-dep, `(*)` truncation, `(n)` marker cases)
-- [ ] `packages/cli/src/adapters/gradle-text.ts` — section splitter, tree-line regex, two-pass `(*)` resolver, `(c)` skip, warning emission
-- [ ] `packages/cli/tests/adapters/gradle-text.test.ts` — one test per fixture, assert node count, edge count, conflict flags, warnings
+- [x] `packages/cli/src/adapters/types.ts` — `DependencySource` interface (`name`, `isAvailable`, `extract`)
+- [x] Capture real `./gradlew :dependencies` output for Gradle 7, 8, 9 into `packages/cli/tests/fixtures/` (normal, BOM-driven, version-conflict, multi-module, project-dep, `(*)` truncation, `(n)` marker cases)
+- [x] `packages/cli/src/adapters/gradle-text.ts` — section splitter, tree-line regex, two-pass `(*)` resolver, `(c)` skip, warning emission
+- [x] `packages/cli/tests/adapters/gradle-text.test.ts` — one test per fixture, assert node count, edge count, conflict flags, warnings
 
 ---
 
 ## Phase 4 — Graph Model
 
-- [ ] `packages/cli/src/model/coords.ts` — GAV parse/format helpers, `parseGAV`, `formatGAV`, `toNodeId`
-- [ ] `packages/cli/src/model/graph.ts` — `buildGraph()` (dedup nodes, compute `depth`, `modules[]`, `hasVersionConflict`), `toCytoscape()` (wire format per `SPECS.md §7.2`)
-- [ ] Unit tests for `buildGraph` and `toCytoscape` using synthetic `RawGraph` inputs
+- [x] `packages/cli/src/model/coords.ts` — GAV parse/format helpers, `parseGAV`, `formatGAV`, `toNodeId`
+- [x] `packages/cli/src/model/graph.ts` — `buildGraph()` (dedup nodes, compute `depth`, `modules[]`, `hasVersionConflict`), `toCytoscape()` (wire format per `SPECS.md §7.2`)
+- [x] Unit tests for `buildGraph` and `toCytoscape` using synthetic `RawGraph` inputs
 
 ---
 
@@ -69,7 +69,7 @@ Reference: `specs/SPECS.md` for full design. `AGENTS.md` for working conventions
 
 - [x] `packages/cli/src/server/server.ts` — Fastify instance, port discovery (7777→7799), graceful shutdown
 - [x] `packages/cli/src/server/routes.ts` — `GET /api/health`, `GET /api/graph`, `GET /api/node/:id`; RFC 7807 error schema
-- [ ] `packages/cli/src/server/static.ts` — serve `dist/ui/` as static assets, SPA fallback to `index.html` _(deferred to Phase 8 — UI dist does not exist yet)_
+- [x] `packages/cli/src/server/static.ts` — serve `dist/ui/` as static assets, SPA fallback to `index.html` _(deferred to Phase 8 — UI dist does not exist yet)_
 - [x] `packages/cli/tests/server/routes.test.ts` — inject requests, assert response shapes and status codes
 
 ---

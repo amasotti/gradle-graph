@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Verify Release Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.0.9
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint & format check
+        run: pnpm biome check packages/
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Create build bundle
+        run: |
+          mkdir -p dist
+          tar -czf "dist/gradle-graph-${GITHUB_REF_NAME}-build.tar.gz" \
+            README.md \
+            package.json \
+            pnpm-lock.yaml \
+            pnpm-workspace.yaml \
+            packages/shared/package.json \
+            packages/shared/dist \
+            packages/cli/package.json \
+            packages/cli/dist \
+            packages/cli/ui-dist
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: gradle-graph-release-bundle
+          path: dist/gradle-graph-${{ github.ref_name }}-build.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download release bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: gradle-graph-release-bundle
+          path: dist
+
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: dist/gradle-graph-${{ github.ref_name }}-build.tar.gz
