@@ -132,11 +132,11 @@ Reference: `specs/SPECS.md` for full design. `AGENTS.md` for working conventions
 
 ## Phase 12 — dependencyInsight "Why" Panel (v0.2.0)
 
-- [ ] `packages/cli/src/adapters/gradle-insight.ts` — spawn `dependencyInsight`, parse "why" tree into structured format, in-memory cache keyed by `<module>:<cfg>:<g:a>`
-- [ ] `packages/cli/src/server/routes.ts`: add `GET /api/insight/:id?cfg=<cfg>` route
-- [ ] `packages/ui/src/api/client.ts`: add `fetchInsight(id, cfg)` wrapper
-- [ ] `DetailPanel.vue`: "Show why this is here" expandable section, triggers `/api/insight/:id`, renders tree
-- [ ] Tests: insight route returns structured response; DetailPanel renders "why" tree
+- [x] `packages/cli/src/adapters/gradle-insight.ts` — spawn `dependencyInsight`, parse "why" tree into structured format, in-memory cache keyed by `<module>:<cfg>:<g:a>`
+- [x] `packages/cli/src/server/routes.ts`: add `GET /api/insight/:id?cfg=<cfg>` route
+- [x] `packages/ui/src/api/client.ts`: add `fetchInsight(id, cfg)` wrapper
+- [x] `DetailPanel.vue`: "Show why this is here" expandable section, triggers `/api/insight/:id`, renders tree
+- [x] Tests: insight route returns structured response; DetailPanel renders "why" tree
 
 ---
 

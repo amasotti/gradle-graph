@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import type { GraphNode, NodeMetadata } from '@gradle-graph/shared'
-import { computed } from 'vue'
+import type { DependencyInsightReport, GraphNode, NodeMetadata } from '@gradle-graph/shared'
+import { computed, ref, watch } from 'vue'
+import { fetchInsight } from '../api/client'
 import { useGraphStore } from '../stores/graph'
 
 const store = useGraphStore()
 
 const node = computed<GraphNode | null>(() => store.selectedNode)
+const insightExpanded = ref(false)
+const insightLoading = ref(false)
+const insightError = ref<string | null>(null)
+const insight = ref<DependencyInsightReport | null>(null)
 
 function metaOf(n: GraphNode | null): NodeMetadata | null {
   if (n === null) return null
@@ -30,6 +35,32 @@ function fmtDate(s?: string): string {
   const d = new Date(s)
   if (Number.isNaN(d.getTime())) return s
   return d.toISOString().slice(0, 10)
+}
+
+watch([() => store.selectedId, () => store.activeConfig], () => {
+  insightExpanded.value = false
+  insightLoading.value = false
+  insightError.value = null
+  insight.value = null
+})
+
+async function toggleInsight(): Promise<void> {
+  insightExpanded.value = !insightExpanded.value
+  if (!insightExpanded.value || insight.value !== null || insightLoading.value) return
+
+  const selected = node.value
+  const cfg = store.activeConfig ?? selected?.configurations[0] ?? null
+  if (selected === null || cfg === null) return
+
+  insightLoading.value = true
+  insightError.value = null
+  try {
+    insight.value = await fetchInsight(selected.id, cfg)
+  } catch (err) {
+    insightError.value = (err as Error).message
+  } finally {
+    insightLoading.value = false
+  }
 }
 </script>
 
@@ -120,6 +151,62 @@ function fmtDate(s?: string): string {
       >
         metadata unavailable
       </p>
+
+      <section v-if="!node.isModule" class="detail-panel__section detail-panel__section--insight">
+        <button
+          type="button"
+          class="detail-panel__insight-toggle"
+          data-testid="insight-toggle"
+          @click="toggleInsight()"
+        >
+          {{ insightExpanded ? 'Hide why this is here' : 'Show why this is here' }}
+        </button>
+
+        <div v-if="insightExpanded" class="detail-panel__insight">
+          <p v-if="insightLoading" class="detail-panel__note">Loading dependency insight…</p>
+          <p v-else-if="insightError" class="detail-panel__status detail-panel__status--error">
+            {{ insightError }}
+          </p>
+          <template v-else-if="insight">
+            <p class="detail-panel__insight-summary">{{ insight.summary }}</p>
+
+            <div
+              v-if="insight.selectionReasons.length > 0"
+              class="detail-panel__insight-block"
+            >
+              <p class="detail-panel__insight-heading">Selection reasons</p>
+              <ul class="detail-panel__insight-list">
+                <li v-for="reason in insight.selectionReasons" :key="reason">
+                  {{ reason }}
+                </li>
+              </ul>
+            </div>
+
+            <div class="detail-panel__insight-block">
+              <p class="detail-panel__insight-heading">Why paths</p>
+              <ol class="detail-panel__insight-paths">
+                <li
+                  v-for="(path, index) in insight.paths"
+                  :key="`${insight.summary}-${index}`"
+                  class="detail-panel__insight-path"
+                >
+                  <ul class="detail-panel__insight-chain">
+                    <li
+                      v-for="(item, pathIndex) in path.nodes"
+                      :key="`${index}-${pathIndex}-${item}`"
+                    >
+                      {{ item }}
+                    </li>
+                  </ul>
+                </li>
+              </ol>
+              <p v-if="insight.paths.length === 0" class="detail-panel__note">
+                No dependency paths were returned for this configuration.
+              </p>
+            </div>
+          </template>
+        </div>
+      </section>
 
       <section class="detail-panel__section detail-panel__section--facts">
         <p>

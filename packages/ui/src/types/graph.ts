@@ -1,6 +1,4 @@
 export type {
-  DependencyInsightPath,
-  DependencyInsightReport,
   CytoscapeEdge,
   CytoscapeEdgeData,
   CytoscapeElements,
@@ -8,6 +6,8 @@ export type {
   CytoscapeGraphMeta,
   CytoscapeNode,
   CytoscapeNodeData,
+  DependencyInsightPath,
+  DependencyInsightReport,
   GraphEdge,
   GraphNode,
   License,

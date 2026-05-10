@@ -415,8 +415,88 @@ select {
   padding-top: 16px;
 }
 
+.detail-panel__section--insight {
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  padding-top: 16px;
+}
+
 .detail-panel__section p {
   margin: 0;
+}
+
+.detail-panel__insight-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  border: 1px solid var(--gg-border);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #dbe7f3;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.detail-panel__insight-toggle:hover {
+  background: rgba(30, 41, 59, 0.88);
+}
+
+.detail-panel__insight {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-panel__insight-summary,
+.detail-panel__insight-heading {
+  font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
+}
+
+.detail-panel__insight-summary {
+  margin: 0;
+  color: #dff5ff;
+}
+
+.detail-panel__insight-heading {
+  margin: 0 0 6px;
+  color: var(--gg-accent);
+  font-size: 12px;
+}
+
+.detail-panel__insight-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-panel__insight-list,
+.detail-panel__insight-paths,
+.detail-panel__insight-chain {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.detail-panel__insight-paths {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detail-panel__insight-path {
+  padding: 10px 12px;
+  border: 1px solid rgba(125, 211, 252, 0.12);
+  border-radius: 14px;
+  background: rgba(8, 15, 26, 0.42);
+}
+
+.detail-panel__insight-chain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-panel__insight-chain li {
+  word-break: break-word;
 }
 
 .detail-panel__link {

@@ -1,4 +1,5 @@
 import open from 'open'
+import { GradleInsightService } from './adapters/gradle-insight.js'
 import { GradleTextAdapter } from './adapters/gradle-text.js'
 import type { DependencySource } from './adapters/types.js'
 import type { ResolvedOpts } from './config.js'
@@ -78,7 +79,17 @@ export async function runPipeline(opts: ResolvedOpts): Promise<void> {
 
   spinStart('Starting server…')
   const app = createServer()
-  registerRoutes(app, { graph, cytoscape })
+  const insightService = new GradleInsightService({
+    projectPath: project.projectPath,
+    gradleCmd: opts.gradleCmd,
+    gradleArgs: opts.gradleArgs,
+    modules: graph.modules,
+  })
+  registerRoutes(app, {
+    graph,
+    cytoscape,
+    getInsight: (node, configuration) => insightService.getInsight(node, configuration),
+  })
   await registerStatic(app)
   attachShutdown(app)
 

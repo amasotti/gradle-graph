@@ -1,4 +1,4 @@
-import type { CytoscapeGraph, GraphNode } from '@gradle-graph/shared'
+import type { CytoscapeGraph, DependencyInsightReport, GraphNode } from '@gradle-graph/shared'
 
 export class ApiError extends Error {
   status: number
@@ -32,4 +32,9 @@ export function fetchGraph(): Promise<CytoscapeGraph> {
 
 export function fetchNode(id: string): Promise<GraphNode> {
   return getJson<GraphNode>(`/api/node/${encodeURIComponent(id)}`)
+}
+
+export function fetchInsight(id: string, cfg: string): Promise<DependencyInsightReport> {
+  const params = new URLSearchParams({ cfg })
+  return getJson<DependencyInsightReport>(`/api/insight/${encodeURIComponent(id)}?${params}`)
 }
