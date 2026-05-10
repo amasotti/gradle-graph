@@ -121,12 +121,12 @@ Reference: `specs/SPECS.md` for full design. `AGENTS.md` for working conventions
 
 ## Phase 11 — Multi-Config + Conflict Highlighting (v0.2.0)
 
-- [ ] Extend `useFilters.ts`: multi-select configuration filter (AND logic, node visible if in ≥1 selected config)
-- [ ] `FilterBar.vue`: multi-select config dropdown, "conflicts only" toggle
-- [ ] Graph model: `hasVersionConflict` flag already set; ensure `toCytoscape` carries it
-- [ ] `GraphCanvas.vue`: orange ring overlay on conflict nodes; on "conflicts only" mode, hide non-conflict + non-predecessor nodes
-- [ ] `DetailPanel.vue`: version conflict section ("Requested X → Selected Y")
-- [ ] Tests: useFilters multi-config logic; conflict node visibility
+- [x] Extend `useFilters.ts`: multi-select configuration filter (AND logic, node visible if in ≥1 selected config)
+- [x] `FilterBar.vue`: multi-select config dropdown, "conflicts only" toggle
+- [x] Graph model: `hasVersionConflict` flag already set; ensure `toCytoscape` carries it
+- [x] `GraphCanvas.vue`: orange ring overlay on conflict nodes; on "conflicts only" mode, hide non-conflict + non-predecessor nodes
+- [x] `DetailPanel.vue`: version conflict section ("Requested X → Selected Y")
+- [x] Tests: useFilters multi-config logic; conflict node visibility
 
 ---
 

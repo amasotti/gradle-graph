@@ -1,4 +1,4 @@
-import type { CytoscapeGraph, Graph, RawGraph } from '@gradle-graph/shared'
+import type { CytoscapeGraph, DependencyInsightReport, Graph, RawGraph } from '@gradle-graph/shared'
 import { describe, expect, it } from 'vitest'
 import { buildGraph, toCytoscape } from '../../src/model/graph.js'
 import { registerRoutes } from '../../src/server/routes.js'
@@ -45,7 +45,19 @@ function makeFixture(): { graph: Graph; cytoscape: CytoscapeGraph } {
 async function makeApp() {
   const { graph, cytoscape } = makeFixture()
   const app = createServer()
-  registerRoutes(app, { graph, cytoscape })
+  registerRoutes(app, {
+    graph,
+    cytoscape,
+    getInsight: async (_node, configuration) =>
+      ({
+        dependency: 'org.springframework:spring-core',
+        summary: 'org.springframework:spring-core:6.1.2',
+        configuration,
+        module: 'app',
+        selectionReasons: ['Requested directly'],
+        paths: [{ nodes: ['org.springframework:spring-core:6.1.2', 'runtimeClasspath'] }],
+      }) satisfies DependencyInsightReport,
+  })
   await app.ready()
   return app
 }
@@ -93,6 +105,23 @@ describe('routes', () => {
     expect(body.type).toBe('https://gradle-graph/errors/node-not-found')
     expect(body.status).toBe(404)
     expect(body.node).toBe('no:such:node')
+    await app.close()
+  })
+
+  it('GET /api/insight/:id returns structured dependency insight', async () => {
+    const app = await makeApp()
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/insight/org.springframework:spring-core:6.1.2?cfg=runtimeClasspath',
+    })
+    expect(res.statusCode).toBe(200)
+    const body = res.json() as DependencyInsightReport
+    expect(body.configuration).toBe('runtimeClasspath')
+    expect(body.selectionReasons).toEqual(['Requested directly'])
+    expect(body.paths[0]?.nodes).toEqual([
+      'org.springframework:spring-core:6.1.2',
+      'runtimeClasspath',
+    ])
     await app.close()
   })
 })

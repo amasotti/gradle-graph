@@ -69,18 +69,19 @@ jobs:
           - runner: ubuntu-latest
             target: bun-linux-x64
             artifact: gradle-graph-linux-x64
+            runnable: true
           - runner: ubuntu-latest
             target: bun-linux-arm64
             artifact: gradle-graph-linux-arm64
+            runnable: false
           - runner: macos-latest
             target: bun-darwin-x64
             artifact: gradle-graph-darwin-x64
+            runnable: true
           - runner: macos-latest
             target: bun-darwin-arm64
             artifact: gradle-graph-darwin-arm64
-          - runner: windows-latest
-            target: bun-windows-x64
-            artifact: gradle-graph-windows-x64.exe
+            runnable: true
 
     steps:
       - uses: actions/checkout@v6
@@ -109,13 +110,8 @@ jobs:
         run: node scripts/build-bun.mjs
 
       - name: Smoke test binary
-        if: runner.os != 'Windows'
+        if: matrix.runnable
         run: ./artifacts/${{ matrix.artifact }} --help
-
-      - name: Smoke test binary (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: .\artifacts\${{ matrix.artifact }} --help
 
       - name: Upload binary artifact
         uses: actions/upload-artifact@v7
@@ -166,4 +162,3 @@ jobs:
             dist/gradle-graph-linux-arm64
             dist/gradle-graph-darwin-x64
             dist/gradle-graph-darwin-arm64
-            dist/gradle-graph-windows-x64.exe

@@ -20,6 +20,19 @@ export interface NodeMetadata {
 
 export type MetadataResult = NodeMetadata | { status: 'pending' } | { status: 'unavailable' }
 
+export interface DependencyInsightPath {
+  nodes: string[]
+}
+
+export interface DependencyInsightReport {
+  dependency: string
+  summary: string
+  configuration: string
+  module: string | null
+  selectionReasons: string[]
+  paths: DependencyInsightPath[]
+}
+
 // ── Internal model (server-side) ─────────────────────────────────────────────
 
 export interface ModuleInfo {
