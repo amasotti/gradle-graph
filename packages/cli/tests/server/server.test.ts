@@ -3,9 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { PORT_RANGE_END, PORT_RANGE_START, startServer } from '../../src/server/server.js'
 
 describe('startServer', () => {
-  function makeApp(
-    impl: (opts: { port: number; host: string }) => Promise<void>
-  ): FastifyInstance {
+  function makeApp(impl: (opts: { port: number; host: string }) => Promise<void>): FastifyInstance {
     return {
       listen: vi.fn(impl),
     } as unknown as FastifyInstance
@@ -63,7 +61,9 @@ describe('startServer', () => {
       throw err
     })
 
-    await expect(startServer(app, { port: PORT_RANGE_START })).rejects.toThrow(/No free port in range/)
+    await expect(startServer(app, { port: PORT_RANGE_START })).rejects.toThrow(
+      /No free port in range/
+    )
     expect(app.listen).toHaveBeenCalledTimes(PORT_RANGE_END - PORT_RANGE_START + 1)
   })
 })

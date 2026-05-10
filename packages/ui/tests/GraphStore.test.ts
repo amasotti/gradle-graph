@@ -60,7 +60,9 @@ describe('graph store', () => {
     const first = deferred<GraphNode>()
     const second = deferred<GraphNode>()
 
-    fetchNodeMock.mockImplementationOnce(() => first.promise).mockImplementationOnce(() => second.promise)
+    fetchNodeMock
+      .mockImplementationOnce(() => first.promise)
+      .mockImplementationOnce(() => second.promise)
 
     const firstSelection = store.selectNode('g:first:1')
     const secondSelection = store.selectNode('g:second:1')
