@@ -70,7 +70,7 @@ describe('static handler', () => {
 
     const { findUiDist } = await import('../../src/server/static.js')
 
-    expect(findUiDist(packagedCliServer)).toBe(packagedUi)
+    expect(findUiDist(packagedCliServer, { buildId: 'empty', files: [] })).toBe(packagedUi)
 
     rmSync(packagedRoot, { recursive: true, force: true })
   })

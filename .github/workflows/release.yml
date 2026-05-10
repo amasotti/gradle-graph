@@ -48,11 +48,8 @@ jobs:
             package.json \
             pnpm-lock.yaml \
             pnpm-workspace.yaml \
-            packages/shared/package.json \
-            packages/shared/dist \
-            packages/cli/package.json \
-            packages/cli/dist \
-            packages/cli/ui-dist
+            bin \
+            dist
 
       - name: Upload release bundle
         uses: actions/upload-artifact@v7
@@ -61,9 +58,77 @@ jobs:
           path: dist/gradle-graph-${{ github.ref_name }}-build.tar.gz
           if-no-files-found: error
 
+  build-binaries:
+    name: Build Binary (${{ matrix.artifact }})
+    needs: verify
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            target: bun-linux-x64
+            artifact: gradle-graph-linux-x64
+          - runner: ubuntu-latest
+            target: bun-linux-arm64
+            artifact: gradle-graph-linux-arm64
+          - runner: macos-latest
+            target: bun-darwin-x64
+            artifact: gradle-graph-darwin-x64
+          - runner: macos-latest
+            target: bun-darwin-arm64
+            artifact: gradle-graph-darwin-arm64
+          - runner: windows-latest
+            target: bun-windows-x64
+            artifact: gradle-graph-windows-x64.exe
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.0.9
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build app
+        run: pnpm build
+
+      - name: Compile binary
+        env:
+          BUN_TARGET: ${{ matrix.target }}
+          BUN_OUTFILE: artifacts/${{ matrix.artifact }}
+        run: node scripts/build-bun.mjs
+
+      - name: Smoke test binary
+        if: runner.os != 'Windows'
+        run: ./artifacts/${{ matrix.artifact }} --help
+
+      - name: Smoke test binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\artifacts\${{ matrix.artifact }} --help
+
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: artifacts/${{ matrix.artifact }}
+          if-no-files-found: error
+
   release:
     name: Create GitHub Release
-    needs: verify
+    needs:
+      - verify
+      - build-binaries
     runs-on: ubuntu-latest
 
     steps:
@@ -71,11 +136,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download release bundle
+      - name: Download build bundle
         uses: actions/download-artifact@v8
         with:
           name: gradle-graph-release-bundle
           path: dist
+
+      - name: Download compiled binaries
+        uses: actions/download-artifact@v8
+        with:
+          path: dist/
+          merge-multiple: true
 
       - name: Generate changelog
         uses: orhun/git-cliff-action@v4
@@ -89,4 +160,10 @@ jobs:
         with:
           body: ${{ steps.cliff.outputs.content }}
           prerelease: ${{ contains(github.ref_name, '-') }}
-          files: dist/gradle-graph-${{ github.ref_name }}-build.tar.gz
+          files: |
+            dist/gradle-graph-${{ github.ref_name }}-build.tar.gz
+            dist/gradle-graph-linux-x64
+            dist/gradle-graph-linux-arm64
+            dist/gradle-graph-darwin-x64
+            dist/gradle-graph-darwin-arm64
+            dist/gradle-graph-windows-x64.exe

@@ -39,7 +39,10 @@ const logFilePath = initLogFile()
 // GRADLE_GRAPH_QUIET=1 (set by CLI for --json mode) forces file-only output
 // so structured stdout is not corrupted by pino-pretty in a TTY.
 const quiet = process.env.GRADLE_GRAPH_QUIET === '1'
-const isDev = process.stdout.isTTY && !quiet && !isTest
+const isBunRuntime = 'Bun' in globalThis
+// Bun's compiled/runtime execution path does not reliably support pino-pretty's
+// threaded transport worker, so stay on plain destinations there.
+const isDev = process.stdout.isTTY && !quiet && !isTest && !isBunRuntime
 
 const streams = isDev
   ? multistream([

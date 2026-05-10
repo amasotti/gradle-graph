@@ -18,7 +18,7 @@
     "build:ui": "pnpm --filter @gradle-graph/ui build",
     "build:ui-embedded": "node scripts/generate-embedded-ui.mjs",
     "build:cli": "pnpm --filter @gradle-graph/cli build",
-    "build:dist": "rm -rf dist && mkdir -p dist && cp -R packages/cli/dist dist/cli && cp -R packages/ui/dist dist/ui",
+    "build:dist": "rm -rf dist && mkdir -p dist/cli dist/ui && cp -R packages/cli/dist/. dist/cli && cp -R packages/ui/dist/. dist/ui",
     "build:bun": "pnpm build && node scripts/build-bun.mjs",
     "test": "pnpm -r test",
     "test:integration": "INTEGRATION=1 pnpm -r test:integration",
