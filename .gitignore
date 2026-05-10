@@ -25,4 +25,5 @@ artifacts/
 
 # Generated files (build artifacts, not source)
 *.generated.ts
+!packages/cli/src/server/ui-embedded.generated.ts
 *.generated.js
