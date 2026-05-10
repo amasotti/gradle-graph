@@ -67,15 +67,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
       - name: Download release bundle
         uses: actions/download-artifact@v8
         with:
           name: gradle-graph-release-bundle
           path: dist
 
+      - name: Generate changelog
+        uses: orhun/git-cliff-action@v4
+        id: cliff
+        with:
+          config: .github/cliff.toml
+          args: --latest --strip header
+
       - name: Create release
         uses: softprops/action-gh-release@v3
         with:
-          generate_release_notes: true
+          body: ${{ steps.cliff.outputs.content }}
           prerelease: ${{ contains(github.ref_name, '-') }}
           files: dist/gradle-graph-${{ github.ref_name }}-build.tar.gz
