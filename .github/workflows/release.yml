@@ -43,13 +43,14 @@ jobs:
       - name: Create build bundle
         run: |
           mkdir -p dist
-          tar -czf "dist/gradle-graph-${GITHUB_REF_NAME}-build.tar.gz" \
+          tar -czf "/tmp/gradle-graph-${GITHUB_REF_NAME}-build.tar.gz" \
             README.md \
             package.json \
             pnpm-lock.yaml \
             pnpm-workspace.yaml \
             bin \
             dist
+          mv "/tmp/gradle-graph-${GITHUB_REF_NAME}-build.tar.gz" "dist/"
 
       - name: Upload release bundle
         uses: actions/upload-artifact@v7
