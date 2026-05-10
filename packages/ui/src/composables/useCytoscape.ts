@@ -20,7 +20,7 @@ const STYLE: cytoscape.StylesheetStyle[] = [
       'background-color': '#94a3b8',
       label: 'data(label)',
       'font-size': 10,
-      color: '#0f172a',
+      color: '#1e293b',
       'text-valign': 'bottom',
       'text-margin-y': 4,
       'text-outline-color': '#f8fafc',
@@ -31,34 +31,52 @@ const STYLE: cytoscape.StylesheetStyle[] = [
   },
   {
     selector: 'node[?isModule]',
-    style: { 'background-color': '#14b8a6', shape: 'round-rectangle' },
+    style: { 'background-color': '#0d9488', shape: 'round-rectangle' },
   },
   {
     selector: 'node[depth = 1]',
-    style: { 'background-color': '#3b82f6' },
+    style: { 'background-color': '#2563eb' },
   },
   {
     selector: 'node[?hasConflict]',
-    style: { 'border-width': 3, 'border-color': '#f97316' },
+    style: { 'border-width': 3, 'border-color': '#ea580c' },
   },
   {
     selector: 'node:selected',
-    style: { 'border-width': 4, 'border-color': '#0f172a' },
+    style: {
+      'border-width': 3,
+      'border-color': '#2563eb',
+      // @ts-expect-error — valid Cytoscape props not in shipped types
+      'shadow-blur': 14,
+      'shadow-color': '#3b82f6',
+      'shadow-opacity': 0.65,
+      'shadow-offset-x': 0,
+      'shadow-offset-y': 0,
+    },
   },
   {
     selector: 'edge',
     style: {
-      width: 1,
-      'line-color': '#cbd5e1',
+      width: 1.5,
+      'line-color': '#64748b',
       'curve-style': 'bezier',
       'target-arrow-shape': 'triangle',
-      'target-arrow-color': '#cbd5e1',
-      opacity: 0.4,
+      'target-arrow-color': '#64748b',
+      opacity: 0.6,
+    },
+  },
+  {
+    selector: '.active-edge',
+    style: {
+      width: 2.5,
+      'line-color': '#3b82f6',
+      'target-arrow-color': '#3b82f6',
+      opacity: 1,
     },
   },
   {
     selector: '.faded',
-    style: { 'background-opacity': 0.15, 'text-opacity': 0.2, opacity: 0.2 },
+    style: { 'background-opacity': 0.25, 'text-opacity': 0.3, opacity: 0.3 },
   },
   {
     selector: '.hidden',
@@ -194,13 +212,14 @@ export function useCytoscape(opts: UseCytoscapeOpts) {
     if (instance === null) return
     instance.batch(() => {
       instance.elements().unselect()
-      instance.elements().removeClass('faded')
+      instance.elements().removeClass('faded').removeClass('active-edge')
       if (id === null) return
       const node = instance.getElementById(id)
       if (node.length === 0) return
       node.select()
       const subtree = node.successors().union(node)
       instance.elements().difference(subtree).addClass('faded')
+      subtree.edges().addClass('active-edge')
     })
     if (id !== null) {
       const node = instance.getElementById(id)
