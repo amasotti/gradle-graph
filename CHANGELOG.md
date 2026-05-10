@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file (created with git cliff).
 
+## [0.0.1] - 2026-05-10
+
+[Compare with last version](https://github.com/amasotti/gradle-graph/compare/53bf250763aed86b72f7b26a0839501bc8384c16..62f5c708bee05a3ecb6ca57830698a6e89dfbfef)
+### 🚀 Features
+
+
+- Bundling and single exec setup ([eeaa157](https://github.com/amasotti/gradle-graph/commit/eeaa157a96e0739a4b58c6c3bc21633e1b614b4f))
+
+- Improve distribution via bun ([edf1669](https://github.com/amasotti/gradle-graph/commit/edf16699a57e98cb76a8eb5015ed9f9f8e942632))
+
+### 🐛 Bug Fixes
+
+
+- Compilation with bun ([62f5c70](https://github.com/amasotti/gradle-graph/commit/62f5c708bee05a3ecb6ca57830698a6e89dfbfef))
+
+### ⚙️ Miscellaneous Tasks
+
+
+- Update plan ([b4867e4](https://github.com/amasotti/gradle-graph/commit/b4867e473d027495b859ba1a8b87568bb50a7c6c))
+
 ## [0.0.1-alpha3] - 2026-05-10
 
 [Compare with last version](https://github.com/amasotti/gradle-graph/compare/e6748b882e805796c2e634d95c994b0a8f3bea88..53bf250763aed86b72f7b26a0839501bc8384c16)
