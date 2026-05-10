@@ -108,6 +108,7 @@ pnpm typecheck
 pnpm test
 pnpm test:integration   # requires INTEGRATION=1
 pnpm build              # shared → cli → ui; assembled into dist/cli + dist/ui
+pnpm build:bun          # standalone Bun-compiled binary in artifacts/
 pnpm lint && pnpm format
 ```
 

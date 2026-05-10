@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -72,6 +72,85 @@ describe('static handler', () => {
 
     expect(findUiDist(packagedCliServer)).toBe(packagedUi)
 
+    rmSync(packagedRoot, { recursive: true, force: true })
+  })
+
+  it('extracts embedded UI files into a cache directory and reuses them', async () => {
+    const homeDir = mkdtempSync(join(tmpdir(), 'gg-home-'))
+    const { ensureEmbeddedUi } = await import('../../src/server/static.js')
+
+    const root = ensureEmbeddedUi(
+      {
+        buildId: 'test-build',
+        files: [
+          {
+            relativePath: 'index.html',
+            contentsBase64: Buffer.from('<html><body>embedded</body></html>').toString('base64'),
+          },
+          {
+            relativePath: 'assets/app.js',
+            contentsBase64: Buffer.from('console.log("embedded")').toString('base64'),
+          },
+        ],
+      },
+      homeDir
+    )
+
+    expect(root).toBe(join(homeDir, '.cache', 'gradle-graph', 'ui', 'test-build'))
+    expect(readFileSync(join(root!, 'index.html'), 'utf8')).toContain('embedded')
+    expect(readFileSync(join(root!, 'assets', 'app.js'), 'utf8')).toContain('embedded')
+
+    writeFileSync(join(root!, 'index.html'), '<html><body>reused</body></html>')
+
+    const reused = ensureEmbeddedUi(
+      {
+        buildId: 'test-build',
+        files: [
+          {
+            relativePath: 'index.html',
+            contentsBase64: Buffer.from('<html><body>different</body></html>').toString('base64'),
+          },
+        ],
+      },
+      homeDir
+    )
+
+    expect(reused).toBe(root)
+    expect(readFileSync(join(root!, 'index.html'), 'utf8')).toContain('reused')
+
+    rmSync(homeDir, { recursive: true, force: true })
+  })
+
+  it('prefers embedded UI over packaged and workspace paths when present', async () => {
+    const homeDir = mkdtempSync(join(tmpdir(), 'gg-home-'))
+    const packagedRoot = mkdtempSync(join(tmpdir(), 'gg-packaged-'))
+    const packagedCliServer = join(packagedRoot, 'dist', 'cli', 'server')
+    const packagedUi = join(packagedRoot, 'dist', 'ui')
+
+    mkdirSync(packagedCliServer, { recursive: true })
+    mkdirSync(packagedUi, { recursive: true })
+    writeFileSync(join(packagedUi, 'index.html'), '<html><body>packaged</body></html>')
+
+    const { findUiDist } = await import('../../src/server/static.js')
+
+    const resolved = findUiDist(
+      packagedCliServer,
+      {
+        buildId: 'embedded-first',
+        files: [
+          {
+            relativePath: 'index.html',
+            contentsBase64: Buffer.from('<html><body>embedded</body></html>').toString('base64'),
+          },
+        ],
+      },
+      homeDir
+    )
+
+    expect(resolved).toBe(join(homeDir, '.cache', 'gradle-graph', 'ui', 'embedded-first'))
+    expect(readFileSync(join(resolved!, 'index.html'), 'utf8')).toContain('embedded')
+
+    rmSync(homeDir, { recursive: true, force: true })
     rmSync(packagedRoot, { recursive: true, force: true })
   })
 })

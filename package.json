@@ -13,11 +13,13 @@
     "dist"
   ],
   "scripts": {
-    "build": "pnpm build:shared && pnpm build:cli && pnpm build:ui && pnpm build:dist",
+    "build": "pnpm build:shared && pnpm build:ui && pnpm build:ui-embedded && pnpm build:cli && pnpm build:dist",
     "build:shared": "pnpm --filter @gradle-graph/shared build",
     "build:ui": "pnpm --filter @gradle-graph/ui build",
+    "build:ui-embedded": "node scripts/generate-embedded-ui.mjs",
     "build:cli": "pnpm --filter @gradle-graph/cli build",
     "build:dist": "rm -rf dist && mkdir -p dist && cp -R packages/cli/dist dist/cli && cp -R packages/ui/dist dist/ui",
+    "build:bun": "pnpm build && node scripts/build-bun.mjs",
     "test": "pnpm -r test",
     "test:integration": "INTEGRATION=1 pnpm -r test:integration",
     "typecheck": "pnpm build:shared && pnpm -r typecheck",

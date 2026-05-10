@@ -16,3 +16,8 @@ packages/cli/ui-dist/
 
 # OS
 .DS_Store
+
+## Distribution
+
+docs/DISTRIBUTION.md
+artifacts/
