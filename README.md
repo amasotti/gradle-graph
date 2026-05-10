@@ -35,11 +35,26 @@ gradle-graph [path] [options]
   --no-open                 Do not open browser
   --no-cache                Bypass enrichment cache
   --offline                 Skip network enrichment (local Gradle cache + on-disk cache only)
+  --gradle-args <args>      Extra args forwarded to gradlew (whitespace-split)
+  --gradle-cmd <cmd>        Replace ./gradlew with a custom invocation, e.g.
+                            "doppler run -- ./gradlew" or "./scripts/ci-wrapper.sh"
   --json                    Print Cytoscape JSON to stdout, do not start server
   -v, --verbose             Verbose logs
 ```
 
 A `.gradle-graph.json` / `.gradle-graph.yml` at the project root supplies defaults; CLI flags override.
+
+#### Projects with secrets or custom env
+
+Some projects need env vars injected before Gradle can resolve dependencies (e.g. private artifact repos). Use `--gradle-cmd`:
+
+```bash
+# Doppler secret injection
+gradle-graph . --gradle-cmd "doppler run -- ./gradlew"
+
+# AWS CodeArtifact or custom wrapper
+gradle-graph . --gradle-cmd "./scripts/setup-env-then-gradlew.sh"
+```
 
 ---
 
@@ -139,14 +154,14 @@ See `AGENTS.md` for working conventions and `specs/SPECS.md` for the full design
 
 ## Scripts
 
-| Script | What |
-|---|---|
-| `pnpm install` | install workspace deps |
-| `pnpm build` | shared → ui → embed UI dist into CLI → cli |
-| `pnpm test` | unit + component tests |
-| `pnpm test:integration` | integration tests (gated by `INTEGRATION=1`) |
-| `pnpm typecheck` | builds shared, then `tsc --noEmit` across packages |
-| `pnpm lint` / `pnpm format` / `pnpm check` | Biome v2 |
+| Script                                      | What                                             |
+| ------------------------------------------- | ------------------------------------------------ |
+| `pnpm install`                              | install workspace deps                           |
+| `pnpm build`                                | shared → ui → embed UI dist into CLI → cli       |
+| `pnpm test`                                 | unit + component tests                           |
+| `pnpm test:integration`                     | integration tests (gated by `INTEGRATION=1`)     |
+| `pnpm typecheck`                            | builds shared, then `tsc --noEmit` across packages |
+| `pnpm lint` / `pnpm format` / `pnpm check` | Biome v2                                         |
 
 ---
 
