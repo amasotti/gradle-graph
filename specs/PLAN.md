@@ -108,9 +108,9 @@ Reference: `specs/SPECS.md` for full design. `AGENTS.md` for working conventions
 
 ## Phase 10 — Build + Distribution
 
-- [ ] `pnpm build` sequence: `shared` → `cli` → `ui`; UI `dist/` is copied into CLI package before CLI build
-- [ ] `bin/gradle-graph` shim pointing to `dist/cli/index.js`
-- [ ] Smoke test: `node dist/cli/index.js --help` exits 0 with expected output
+- [x] `pnpm build` sequence: `shared` → `cli` → `ui`; assembled into root `dist/cli` + `dist/ui`
+- [x] `bin/gradle-graph` shim pointing to `dist/cli/index.js`
+- [x] Smoke test: `node dist/cli/index.js --help` exits 0 with expected output
 - [ ] Verify `npx .` against a local Gradle project opens browser and renders graph
 
 ---
@@ -187,14 +187,6 @@ Reference: `specs/SPECS.md` for full design. `AGENTS.md` for working conventions
 - [ ] Freeze wire format; add `schemaVersion` field to `/api/graph` response
 - [ ] Document `DependencySource` adapter contract in `README.md` with example custom adapter
 - [ ] Validate: existing UI still works against schema v1 response (integration test)
-
----
-
-## Phase 18 — E2E Suite (v1.0.0)
-
-- [ ] Playwright config in `packages/ui/` with `baseURL` pointing to CLI server
-- [ ] E2E smoke test: `npx gradle-graph ./tests/fixture-project` → UI loads, node count matches expected, click a node, assert detail panel populates
-- [ ] CI: unit + component tests on every push; integration + E2E nightly (gate on `INTEGRATION=1`)
 
 ---
 
