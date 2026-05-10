@@ -1,23 +1,41 @@
 {
   "name": "gradle-graph",
-  "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "engines": {
     "node": ">=20"
   },
   "packageManager": "pnpm@11.0.9",
+  "bin": {
+    "gradle-graph": "./bin/gradle-graph"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
   "scripts": {
-    "build": "pnpm build:shared && pnpm build:ui && pnpm build:embed-ui && pnpm build:cli",
+    "build": "pnpm build:shared && pnpm build:cli && pnpm build:ui && pnpm build:dist",
     "build:shared": "pnpm --filter @gradle-graph/shared build",
     "build:ui": "pnpm --filter @gradle-graph/ui build",
     "build:cli": "pnpm --filter @gradle-graph/cli build",
-    "build:embed-ui": "rm -rf packages/cli/ui-dist && cp -R packages/ui/dist packages/cli/ui-dist",
+    "build:dist": "rm -rf dist && mkdir -p dist && cp -R packages/cli/dist dist/cli && cp -R packages/ui/dist dist/ui",
     "test": "pnpm -r test",
     "test:integration": "INTEGRATION=1 pnpm -r test:integration",
     "typecheck": "pnpm build:shared && pnpm -r typecheck",
     "lint": "biome lint packages/",
     "format": "biome format packages/ --write",
     "check": "biome check packages/ --write"
+  },
+  "dependencies": {
+    "@gradle-graph/shared": "workspace:*",
+    "@fastify/static": "^8.0.0",
+    "commander": "^14.0.3",
+    "fastify": "^5.8.5",
+    "open": "^11.0.0",
+    "ora": "^9.4.0",
+    "p-limit": "^7.3.0",
+    "pino": "^10.3.1",
+    "pino-pretty": "^13.1.3",
+    "yaml": "^2.8.4"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.15",

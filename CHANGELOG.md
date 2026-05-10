@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file (created with git cliff).
 
+## [0.0.1-alpha3] - 2026-05-10
+
+[Compare with last version](https://github.com/amasotti/gradle-graph/compare/e6748b882e805796c2e634d95c994b0a8f3bea88..53bf250763aed86b72f7b26a0839501bc8384c16)
+### 🚀 Features
+
+
+- Add banner ([439276d](https://github.com/amasotti/gradle-graph/commit/439276d8c8251cc925c8c83f65d2209ba238e86f))
+
+### 🐛 Bug Fixes
+
+
+- Error prone UI ([1798129](https://github.com/amasotti/gradle-graph/commit/17981291284abc597752bc40229e9374a2a916af))
+
+### 🚜 Refactor
+
+
+- Improve and fix high prio flaws in the current MVP ([fc8c92b](https://github.com/amasotti/gradle-graph/commit/fc8c92ba0e38b08244065fff98c44951ad238eb5))
+
+### 🧪 Testing
+
+
+- Improve and shorten server tests ([4cd5e96](https://github.com/amasotti/gradle-graph/commit/4cd5e96f7eb27e4a766b3f1aa8d1fedb000be810))
+
+### ⚙️ Miscellaneous Tasks
+
+
+- Format and improve tests ([53bf250](https://github.com/amasotti/gradle-graph/commit/53bf250763aed86b72f7b26a0839501bc8384c16))
+
 ## [0.0.1-alpha2] - 2026-05-10
 
 [Compare with last version](https://github.com/amasotti/gradle-graph/compare/acb0b73c426dd08c07033a7694c1194a750f5ee0..e6748b882e805796c2e634d95c994b0a8f3bea88)

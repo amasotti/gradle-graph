@@ -55,4 +55,23 @@ describe('static handler', () => {
     expect(res.statusCode).toBe(503)
     await app.close()
   })
+
+  it('prefers packaged dist/ui before workspace fallbacks', async () => {
+    const packagedRoot = mkdtempSync(join(tmpdir(), 'gg-packaged-'))
+    const packagedCliServer = join(packagedRoot, 'dist', 'cli', 'server')
+    const packagedUi = join(packagedRoot, 'dist', 'ui')
+    const workspaceUi = join(packagedRoot, 'packages', 'ui', 'dist')
+
+    mkdirSync(packagedCliServer, { recursive: true })
+    mkdirSync(packagedUi, { recursive: true })
+    mkdirSync(workspaceUi, { recursive: true })
+    writeFileSync(join(packagedUi, 'index.html'), '<html><body>packaged</body></html>')
+    writeFileSync(join(workspaceUi, 'index.html'), '<html><body>workspace</body></html>')
+
+    const { findUiDist } = await import('../../src/server/static.js')
+
+    expect(findUiDist(packagedCliServer)).toBe(packagedUi)
+
+    rmSync(packagedRoot, { recursive: true, force: true })
+  })
 })

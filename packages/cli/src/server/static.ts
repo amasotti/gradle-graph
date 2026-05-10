@@ -7,12 +7,17 @@ import { logger } from '../util/logger.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
-export function findUiDist(): string | null {
-  const candidates = [
-    resolve(HERE, '../../ui-dist'),
-    resolve(HERE, '../../../ui/dist'),
-    resolve(HERE, '../../../../packages/ui/dist'),
+export function uiDistCandidates(baseDir = HERE): string[] {
+  return [
+    resolve(baseDir, '../../ui'),
+    resolve(baseDir, '../../ui-dist'),
+    resolve(baseDir, '../../../ui/dist'),
+    resolve(baseDir, '../../../../packages/ui/dist'),
   ]
+}
+
+export function findUiDist(baseDir = HERE): string | null {
+  const candidates = uiDistCandidates(baseDir)
   for (const p of candidates) {
     if (existsSync(p)) return p
   }

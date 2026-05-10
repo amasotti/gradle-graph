@@ -29,7 +29,7 @@ No sign-up. No telemetry. Nothing leaves your machine except metadata lookups to
 
 ```bash
 pnpm install && pnpm build
-node packages/cli/dist/index.js /path/to/your/gradle/project
+node dist/cli/index.js /path/to/your/gradle/project
 ```
 
 Browser opens automatically. `Ctrl-C` stops the server.
@@ -107,7 +107,7 @@ pnpm --filter @gradle-graph/ui dev                               # Vite on :5173
 pnpm typecheck
 pnpm test
 pnpm test:integration   # requires INTEGRATION=1
-pnpm build              # shared → cli → ui; UI dist bundled into CLI
+pnpm build              # shared → cli → ui; assembled into dist/cli + dist/ui
 pnpm lint && pnpm format
 ```
 
