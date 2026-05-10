@@ -8,8 +8,12 @@ export type { Logger }
 
 const LOG_DIR = resolve(homedir(), '.cache', 'gradle-graph', 'logs')
 const MAX_LOG_FILES = 5
+const isTest = process.env.NODE_ENV === 'test' || process.env.VITEST === 'true'
 
 function initLogFile(): string {
+  if (isTest) {
+    return join(tmpdir(), `gradle-graph-test-${process.pid}.log`)
+  }
   try {
     mkdirSync(LOG_DIR, { recursive: true })
     const existing = readdirSync(LOG_DIR)
@@ -35,7 +39,7 @@ const logFilePath = initLogFile()
 // GRADLE_GRAPH_QUIET=1 (set by CLI for --json mode) forces file-only output
 // so structured stdout is not corrupted by pino-pretty in a TTY.
 const quiet = process.env.GRADLE_GRAPH_QUIET === '1'
-const isDev = process.stdout.isTTY && !quiet
+const isDev = process.stdout.isTTY && !quiet && !isTest
 
 const streams = isDev
   ? multistream([

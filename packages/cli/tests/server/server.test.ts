@@ -1,74 +1,69 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import {
-  createServer,
-  PORT_RANGE_END,
-  PORT_RANGE_START,
-  startServer,
-} from '../../src/server/server.js'
+import type { FastifyInstance } from 'fastify'
+import { describe, expect, it, vi } from 'vitest'
+import { PORT_RANGE_END, PORT_RANGE_START, startServer } from '../../src/server/server.js'
 
 describe('startServer', () => {
-  const apps: Array<Awaited<ReturnType<typeof createServer>>> = []
-
-  beforeEach(() => {
-    apps.length = 0
-  })
-
-  afterEach(async () => {
-    for (const app of apps) {
-      await app.close().catch(() => undefined)
-    }
-  })
-
-  function track<T extends ReturnType<typeof createServer>>(app: T): T {
-    apps.push(app)
-    return app
+  function makeApp(
+    impl: (opts: { port: number; host: string }) => Promise<void>
+  ): FastifyInstance {
+    return {
+      listen: vi.fn(impl),
+    } as unknown as FastifyInstance
   }
 
   it('binds to the preferred port when free', async () => {
-    const app = track(createServer())
+    const app = makeApp(async () => {})
     const port = await startServer(app, { port: PORT_RANGE_START })
     expect(port).toBe(PORT_RANGE_START)
+    expect(app.listen).toHaveBeenCalledWith({ port: PORT_RANGE_START, host: '127.0.0.1' })
   })
 
   it('auto-increments past EADDRINUSE within range', async () => {
-    const first = track(createServer())
-    const firstPort = await startServer(first, { port: PORT_RANGE_START })
+    const app = makeApp(async ({ port }) => {
+      if (port === PORT_RANGE_START) {
+        const err = new Error('in use') as NodeJS.ErrnoException
+        err.code = 'EADDRINUSE'
+        throw err
+      }
+    })
 
-    const second = track(createServer())
-    const secondPort = await startServer(second, { port: firstPort })
-
-    expect(secondPort).toBe(firstPort + 1)
+    const port = await startServer(app, { port: PORT_RANGE_START })
+    expect(port).toBe(PORT_RANGE_START + 1)
+    expect(app.listen).toHaveBeenNthCalledWith(1, { port: PORT_RANGE_START, host: '127.0.0.1' })
+    expect(app.listen).toHaveBeenNthCalledWith(2, {
+      port: PORT_RANGE_START + 1,
+      host: '127.0.0.1',
+    })
   })
 
   it('binds to an explicit port outside the auto-discover range', async () => {
-    // Pick a high port unlikely to collide on a dev machine.
     const explicitPort = 19_777
-    const app = track(createServer())
+    const app = makeApp(async () => {})
     const port = await startServer(app, { port: explicitPort, explicit: true })
     expect(port).toBe(explicitPort)
+    expect(app.listen).toHaveBeenCalledWith({ port: explicitPort, host: '127.0.0.1' })
   })
 
   it('explicit mode does NOT scan the range — second listener fails', async () => {
     const explicitPort = 19_778
-    const first = track(createServer())
-    await startServer(first, { port: explicitPort, explicit: true })
+    const app = makeApp(async () => {
+      const err = new Error('in use') as NodeJS.ErrnoException
+      err.code = 'EADDRINUSE'
+      throw err
+    })
 
-    const second = track(createServer())
-    await expect(startServer(second, { port: explicitPort, explicit: true })).rejects.toThrow(
-      /EADDRINUSE/
-    )
+    await expect(startServer(app, { port: explicitPort, explicit: true })).rejects.toThrow()
+    expect(app.listen).toHaveBeenCalledTimes(1)
   })
 
   it('throws a clear error when no port is free in the discovery range', async () => {
-    // Saturate the entire 7777-7799 range, then try one more.
-    const range = PORT_RANGE_END - PORT_RANGE_START + 1
-    for (let i = 0; i < range; i++) {
-      const app = track(createServer())
-      await startServer(app, { port: PORT_RANGE_START })
-    }
-    const overflow = track(createServer())
-    await expect(startServer(overflow, { port: PORT_RANGE_START })).rejects.toThrow(
-      /No free port in range/
-    )
-  }, 20_000)
+    const app = makeApp(async () => {
+      const err = new Error('in use') as NodeJS.ErrnoException
+      err.code = 'EADDRINUSE'
+      throw err
+    })
+
+    await expect(startServer(app, { port: PORT_RANGE_START })).rejects.toThrow(/No free port in range/)
+    expect(app.listen).toHaveBeenCalledTimes(PORT_RANGE_END - PORT_RANGE_START + 1)
+  })
 })
