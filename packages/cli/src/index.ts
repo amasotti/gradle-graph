@@ -11,6 +11,7 @@ interface RawCliOpts {
   offline?: boolean
   adapter?: 'text' | 'init-script'
   gradleArgs?: string
+  gradleCmd?: string
   verbose?: boolean
   json?: boolean
 }
@@ -45,6 +46,10 @@ const program = new Command()
     '--gradle-args <args>',
     'Extra args passed to gradle (whitespace-split; quoted-arg support is not provided)'
   )
+  .option(
+    '--gradle-cmd <cmd>',
+    'Command used to invoke gradle, e.g. "doppler run -- ./gradlew" (whitespace-split; default: ./gradlew)'
+  )
   .option('-v, --verbose', 'Verbose logs')
   .option('--json', 'Print graph JSON to stdout instead of serving UI')
   .action(async (path: string, raw: RawCliOpts) => {
@@ -67,6 +72,7 @@ const program = new Command()
       ...(raw.offline !== undefined && { offline: raw.offline }),
       ...(raw.adapter && { adapter: raw.adapter }),
       ...(raw.gradleArgs && { gradleArgs: raw.gradleArgs }),
+      ...(raw.gradleCmd && { gradleCmd: raw.gradleCmd }),
       ...(raw.verbose !== undefined && { verbose: raw.verbose }),
       ...(raw.json !== undefined && { json: raw.json }),
     }

@@ -271,7 +271,19 @@ export class GradleTextAdapter implements DependencySource {
   }
 
   async extract(opts: ExtractOpts): Promise<RawGraph> {
-    const { projectPath, configurations, modules = [], gradleArgs = [] } = opts
+    const {
+      projectPath,
+      configurations,
+      modules = [],
+      gradleArgs = [],
+      gradleCmd = './gradlew',
+      onProgress,
+    } = opts
+
+    const [executable, ...cmdPrefix] = gradleCmd.split(/\s+/).filter(Boolean) as [
+      string,
+      ...string[],
+    ]
 
     const nodeMap = new Map<string, RawNode>()
     const edgeSet = new Set<string>()
@@ -292,9 +304,13 @@ export class GradleTextAdapter implements DependencySource {
       }
     }
 
-    for (const { module, cfg } of tasks) {
+    for (const [i, { module, cfg }] of tasks.entries()) {
       const taskName = module !== null ? `${module}:dependencies` : 'dependencies'
+      const label = module !== null ? `${module} (${cfg})` : cfg
+      onProgress?.(i + 1, tasks.length, label)
+
       const args = [
+        ...cmdPrefix,
         taskName,
         '--configuration',
         cfg,
@@ -303,11 +319,11 @@ export class GradleTextAdapter implements DependencySource {
         ...gradleArgs,
       ]
 
-      logger.debug({ taskName, cfg, projectPath }, 'running gradle dependencies')
+      logger.debug({ taskName, cfg, projectPath, executable }, 'running gradle dependencies')
 
       let stdout: string
       try {
-        const result = await exec('./gradlew', args, projectPath)
+        const result = await exec(executable, args, projectPath)
         stdout = result.stdout
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err)

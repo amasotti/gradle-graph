@@ -24,6 +24,7 @@ export interface CliFlags {
   offline?: boolean
   adapter?: AdapterName
   gradleArgs?: string
+  gradleCmd?: string
   verbose?: boolean
   json?: boolean
 }
@@ -40,6 +41,7 @@ export interface ResolvedOpts {
   offline: boolean
   adapter: AdapterName
   gradleArgs: string[]
+  gradleCmd: string
   verbose: boolean
   json: boolean
   skipGroups: string[]
@@ -79,6 +81,7 @@ export function mergeConfig(file: ConfigFile | undefined, flags: CliFlags): Reso
     adapter: flags.adapter ?? file?.adapter ?? 'text',
     // Naive whitespace split — quoted args inside the string are not preserved.
     gradleArgs: flags.gradleArgs ? flags.gradleArgs.split(/\s+/).filter(Boolean) : [],
+    gradleCmd: flags.gradleCmd ?? './gradlew',
     verbose: flags.verbose === true,
     json: flags.json === true,
     skipGroups: file?.enrichment?.skipGroups ?? [],

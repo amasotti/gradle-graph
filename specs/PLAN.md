@@ -86,23 +86,23 @@ Reference: `specs/SPECS.md` for full design. `AGENTS.md` for working conventions
 
 ## Phase 8 — UI Foundation
 
-- [ ] `packages/ui/src/types/graph.ts` — re-export from `@gradle-graph/shared`
-- [ ] `packages/ui/src/api/client.ts` — typed `fetchGraph()`, `fetchNode(id)` wrappers
-- [ ] `packages/ui/src/stores/graph.ts` — Pinia store: raw graph, selected node, loading/error state
-- [ ] `packages/ui/src/composables/useGraphData.ts` — calls `fetchGraph()`, populates store on mount
-- [ ] `packages/ui/src/composables/useFilters.ts` — filter state (single config for MVP), derived element visibility
-- [ ] `packages/ui/src/composables/useCytoscape.ts` — `cy` instance lifecycle, recreate on dataset change, show/hide on filter change (never remove elements)
+- [x] `packages/ui/src/types/graph.ts` — re-export from `@gradle-graph/shared`
+- [x] `packages/ui/src/api/client.ts` — typed `fetchGraph()`, `fetchNode(id)` wrappers
+- [x] `packages/ui/src/stores/graph.ts` — Pinia store: raw graph, selected node, loading/error state
+- [x] `packages/ui/src/composables/useGraphData.ts` — calls `fetchGraph()`, populates store on mount
+- [x] `packages/ui/src/composables/useFilters.ts` — filter state (single config for MVP), derived element visibility
+- [x] `packages/ui/src/composables/useCytoscape.ts` — `cy` instance lifecycle, recreate on dataset change, show/hide on filter change (never remove elements)
 
 ---
 
 ## Phase 9 — UI Components (MVP)
 
-- [ ] `packages/ui/src/components/GraphCanvas.vue` — Cytoscape host, fcose layout params from `SPECS.md §9.4`, node visual encoding (colour, size) from `SPECS.md §9.3`
-- [ ] `packages/ui/src/components/DetailPanel.vue` — node detail view (artifact, group, version, description, license, repo, homepage, published, configurations, in-degree, depth); project summary when no node selected
-- [ ] `packages/ui/src/components/FilterBar.vue` — single-config dropdown (MVP), search box stub
-- [ ] `packages/ui/src/components/Legend.vue` — colour/size legend per `SPECS.md §9.2`
-- [ ] `packages/ui/src/App.vue` — layout shell: FilterBar top, GraphCanvas centre-left, DetailPanel right, Legend bottom
-- [ ] Component tests (`@vue/test-utils` + vitest): DetailPanel renders all metadata fields; FilterBar emits correct events
+- [x] `packages/ui/src/components/GraphCanvas.vue` — Cytoscape host, fcose layout params from `SPECS.md §9.4`, node visual encoding (colour, size) from `SPECS.md §9.3`
+- [x] `packages/ui/src/components/DetailPanel.vue` — node detail view (artifact, group, version, description, license, repo, homepage, published, configurations, in-degree, depth); project summary when no node selected
+- [x] `packages/ui/src/components/FilterBar.vue` — single-config dropdown (MVP), search box stub
+- [x] `packages/ui/src/components/Legend.vue` — colour/size legend per `SPECS.md §9.2`
+- [x] `packages/ui/src/App.vue` — layout shell: FilterBar top, GraphCanvas centre-left, DetailPanel right, Legend bottom
+- [x] Component tests (`@vue/test-utils` + vitest): DetailPanel renders all metadata fields; FilterBar emits correct events
 
 ---
 

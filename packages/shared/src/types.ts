@@ -69,6 +69,8 @@ export interface ExtractOpts {
   configurations: string[]
   modules?: string[]
   gradleArgs?: string[]
+  gradleCmd?: string
+  onProgress?: (current: number, total: number, label: string) => void
 }
 
 export interface RawNode {
