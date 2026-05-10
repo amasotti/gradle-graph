@@ -1,6 +1,7 @@
 import { access, constants } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ExtractOpts, RawEdge, RawGraph, RawNode, Warning } from '@gradle-graph/shared'
+import { toNodeId } from '../model/coords.js'
 import { exec } from '../util/exec.js'
 import { logger } from '../util/logger.js'
 import type { DependencySource } from './types.js'
@@ -52,11 +53,11 @@ function parseCoord(raw: string): ParsedCoord | null {
 
   // Project dependency: "project :module-name"
   if (str.startsWith('project ')) {
-    const moduleName = str.slice('project '.length).trim()
+    const moduleName = normalizeModuleName(str.slice('project '.length).trim())
     return {
       group: 'project',
       artifact: moduleName,
-      selectedVersion: moduleName,
+      selectedVersion: 'project',
       hasVersionConflict: false,
       isModule: true,
       isStar,
@@ -121,6 +122,10 @@ const INDENT_UNIT = 4 // each level is 4 characters: "|   " or "    "
 
 function treeDepth(prefix: string): number {
   return Math.floor(prefix.length / INDENT_UNIT)
+}
+
+function normalizeModuleName(modulePath: string): string {
+  return modulePath.replace(/^:/, '').replace(/:/g, '/')
 }
 
 // ── Public parser ─────────────────────────────────────────────────────────────
@@ -191,7 +196,7 @@ export function parseGradleOutput(
     if (coord.skip) continue
 
     const cfg = currentConfig ?? configuration
-    const nodeId = `${coord.group}:${coord.artifact}:${coord.selectedVersion}`
+    const nodeId = toNodeId(coord.group, coord.artifact, coord.selectedVersion)
 
     // Upsert node
     const existing = nodeMap.get(nodeId)
@@ -203,6 +208,7 @@ export function parseGradleOutput(
         selectedVersion: coord.selectedVersion,
         hasVersionConflict: coord.hasVersionConflict,
         isModule: coord.isModule,
+        modules: [],
         configurations: [cfg],
       }
       if (coord.requestedVersion !== undefined) {
@@ -321,24 +327,24 @@ export class GradleTextAdapter implements DependencySource {
 
       logger.debug({ taskName, cfg, projectPath, executable }, 'running gradle dependencies')
 
-      let stdout: string
-      try {
-        const result = await exec(executable, args, projectPath)
-        stdout = result.stdout
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err)
-        warnings.push({ message: msg, configuration: cfg, module: module ?? undefined })
-        logger.warn({ cfg, module, err }, 'gradle invocation failed')
-        continue
-      }
-
+      const result = await exec(executable, args, projectPath)
+      const stdout = result.stdout
       const parsed = parseGradleOutput(stdout, cfg)
+      const moduleName = module === null ? undefined : normalizeModuleName(module)
 
       for (const node of parsed.nodes) {
+        if (moduleName !== undefined && !node.modules.includes(moduleName)) {
+          node.modules.push(moduleName)
+        }
         const existing = nodeMap.get(node.id)
         if (existing === undefined) {
           nodeMap.set(node.id, node)
         } else {
+          for (const m of node.modules) {
+            if (!existing.modules.includes(m)) {
+              existing.modules.push(m)
+            }
+          }
           for (const c of node.configurations) {
             if (!existing.configurations.includes(c)) {
               existing.configurations.push(c)
@@ -364,7 +370,7 @@ export class GradleTextAdapter implements DependencySource {
     }
 
     return {
-      modules: modules.map((m) => ({ name: m.replace(/^:/, ''), path: m })),
+      modules: modules.map((m) => ({ name: normalizeModuleName(m), path: m })),
       nodes: Array.from(nodeMap.values()),
       edges,
       warnings,

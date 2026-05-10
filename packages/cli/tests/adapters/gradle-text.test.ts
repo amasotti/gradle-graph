@@ -268,3 +268,51 @@ describe('not-resolved fixture', () => {
     expect(result.warnings).toHaveLength(0)
   })
 })
+
+// ── project-dependency ───────────────────────────────────────────────────────
+
+describe('project-dependency fixture', () => {
+  const result = parseGradleOutput(fixture('project-dependency.txt'), 'runtimeClasspath')
+
+  it('produces canonical 3-segment node ids for project dependencies', () => {
+    const projectNodes = result.nodes.filter((n) => n.isModule)
+    expect(projectNodes).toHaveLength(2)
+    for (const node of projectNodes) {
+      expect(node.id.split(':')).toHaveLength(3)
+    }
+  })
+
+  it('normalizes top-level project dependency path into artifact name', () => {
+    expect(result.nodes).toContainEqual(
+      expect.objectContaining({
+        id: 'project:app:project',
+        group: 'project',
+        artifact: 'app',
+        selectedVersion: 'project',
+        isModule: true,
+      })
+    )
+  })
+
+  it('normalizes nested project dependency path without extra id separators', () => {
+    expect(result.nodes).toContainEqual(
+      expect.objectContaining({
+        id: 'project:libs/util:project',
+        group: 'project',
+        artifact: 'libs/util',
+        selectedVersion: 'project',
+        isModule: true,
+      })
+    )
+  })
+
+  it('creates edges from project dependency nodes to external dependencies', () => {
+    expect(result.edges).toContainEqual(
+      expect.objectContaining({
+        source: 'project:app:project',
+        target: 'org.springframework:spring-core:6.1.2',
+        configuration: 'runtimeClasspath',
+      })
+    )
+  })
+})

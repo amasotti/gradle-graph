@@ -82,6 +82,7 @@ export interface RawNode {
   selectedVersion: string
   hasVersionConflict: boolean
   isModule: boolean
+  modules: string[]
   configurations: string[]
 }
 

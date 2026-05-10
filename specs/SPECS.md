@@ -19,7 +19,6 @@ and prioritizes a Radar-style force-directed UI with rich on-click metadata over
 - Enrich each external dependency node with metadata (license, repo, description)
 - Spawn a local Vite-served Vue 3 dashboard with a Cytoscape canvas and a detail side panel
 - Adapter pattern for data sources (text parser primary, init-script adapter as v1.1 stretch)
-- Per-node "why is this here?" lookup powered by `dependencyInsight`
 
 ## 2. User flow
 
@@ -48,9 +47,8 @@ server; `Ctrl-C` in the terminal does.
 │  │  adapters/ │──▶│ enrichment/  │──▶│       server/          │  │
 │  │            │   │              │   │  (Fastify, port 7777)  │  │
 │  │ - text     │   │ - deps.dev   │   │                        │  │
-│  │ - insight  │   │ - pom-cache  │   │  GET  /api/graph       │  │
-│  │ - init.kts │   │ - cache fs   │   │  GET  /api/node/:id    │  │
-│  │   (v1.1)   │   │              │   │  GET  /api/insight/:id │  │
+│  │ - init.kts │   │ - pom-cache  │   │  GET  /api/graph       │  │
+│  │   (v1.1)   │   │ - cache fs   │   │  GET  /api/node/:id    │  │
 │  └────────────┘   └──────────────┘   │  GET  /  (static UI)   │  │
 │                                       └────────────────────────┘  │
 └──────────────────────────────────────────────────────────────────┘
@@ -141,9 +139,9 @@ pair. Aggregates output.
 - Empty output for a configuration — log, continue.
 - Unicode in artifact names (rare but exists) — UTF-8 throughout.
 
-### 5.3 `GradleInsightAdapter` (per-node, v1)
+### 5.3 `GradleInsightAdapter` (deferred to v0.2.x)
 
-Used **only on demand** when the user clicks a node and the UI calls `GET /api/insight/:id`. Spawns:
+Planned for on-demand use when the user clicks a node and the UI calls `GET /api/insight/:id`. Spawns:
 
 ```
 ./gradlew <module>:dependencyInsight \
@@ -319,22 +317,9 @@ Server runs on first available port starting at 7777.
 |--------|-----------------------------------------|--------------------------------------------------------------|
 | GET    | `/api/graph`                            | Full graph (Cytoscape format), paginated only if >5000 nodes |
 | GET    | `/api/node/:id`                         | Single node detail incl. full metadata                       |
-| GET    | `/api/insight/:id?cfg=runtimeClasspath` | On-demand `dependencyInsight` "why" tree                     |
 | GET    | `/api/health`                           | `{ status: 'ok' }`                                           |
 | GET    | `/`                                     | Vue SPA                                                      |
 | GET    | `/assets/*`                             | Vite static assets                                           |
-
-Errors follow RFC 7807 problem+json:
-
-```json
-{
-  "type": "https://gradle-graph/errors/insight-failed",
-  "title": "dependencyInsight invocation failed",
-  "status": 500,
-  "detail": "...",
-  "node": "org.springframework:spring-core:6.1.2"
-}
-```
 
 ## 9. Frontend (Vue 3 + Vite + Cytoscape)
 
@@ -409,8 +394,6 @@ Published: 2023-12-21
 Configurations: runtimeClasspath, testRuntimeClasspath
 Depended on by: 23 nodes
 Depth: 2
-
-[ Show why this is here ]   ← triggers /api/insight/:id, expandable tree
 ```
 
 When a node has a version conflict:
@@ -501,7 +484,6 @@ CLI flags override file settings.
 | Maven Central unreachable            | Degrade to local Gradle cache POMs only.                              |
 | All metadata sources unreachable     | Graph still renders. Detail panel shows "metadata unavailable".       |
 | Port 7777 in use                     | Auto-increment to next free port up to 7799.                          |
-| `dependencyInsight` fails for a node | Detail panel "Why?" section shows error inline, graph remains usable. |
 
 ## 15. Testing strategy
 

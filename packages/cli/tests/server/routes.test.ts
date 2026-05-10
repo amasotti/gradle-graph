@@ -15,6 +15,7 @@ function makeFixture(): { graph: Graph; cytoscape: CytoscapeGraph } {
         selectedVersion: '1.0.0',
         hasVersionConflict: false,
         isModule: true,
+        modules: ['app'],
         configurations: ['runtimeClasspath'],
       },
       {
@@ -24,6 +25,7 @@ function makeFixture(): { graph: Graph; cytoscape: CytoscapeGraph } {
         selectedVersion: '6.1.2',
         hasVersionConflict: false,
         isModule: false,
+        modules: ['app'],
         configurations: ['runtimeClasspath'],
       },
     ],

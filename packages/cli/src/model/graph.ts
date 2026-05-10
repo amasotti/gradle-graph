@@ -61,11 +61,6 @@ export function buildGraph(raw: RawGraph, projectName: string): Graph {
     }
   }
 
-  // v1: RawNode carries no per-module context (the adapter tracks configurations,
-  // not which project module declared the dependency). All modules are assigned to
-  // every node. Per-node membership will be accurate once the adapter annotates RawNode.modules.
-  const moduleNames = raw.modules.map((m) => m.name)
-
   // 5. Build GraphNode[]
   const nodes: GraphNode[] = raw.nodes.map((rawNode) => {
     const node: GraphNode = {
@@ -75,7 +70,7 @@ export function buildGraph(raw: RawGraph, projectName: string): Graph {
       selectedVersion: rawNode.selectedVersion,
       hasVersionConflict: rawNode.hasVersionConflict,
       isModule: rawNode.isModule,
-      modules: moduleNames,
+      modules: [...rawNode.modules],
       configurations: rawNode.configurations,
       depth: depths.get(rawNode.id) ?? 1,
       metadata: { status: 'pending' },

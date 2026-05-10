@@ -57,6 +57,7 @@ const rawA: RawGraph = {
       selectedVersion: '1.0',
       hasVersionConflict: false,
       isModule: false,
+      modules: ['app'],
       configurations: ['runtimeClasspath'],
     },
     {
@@ -66,6 +67,7 @@ const rawA: RawGraph = {
       selectedVersion: '2.0',
       hasVersionConflict: false,
       isModule: false,
+      modules: ['app'],
       configurations: ['runtimeClasspath'],
     },
   ],
@@ -90,6 +92,7 @@ const rawB: RawGraph = {
       selectedVersion: '6.1.2',
       hasVersionConflict: true,
       isModule: false,
+      modules: [],
       configurations: ['runtimeClasspath'],
     },
   ],
@@ -121,6 +124,11 @@ describe('buildGraph — rawA (two nodes, one edge)', () => {
   it('lib-b has metadata status pending', () => {
     const libB = graph.nodes.find((n) => n.artifact === 'lib-b')
     expect(libB?.metadata).toEqual({ status: 'pending' })
+  })
+
+  it('preserves per-node module provenance from raw nodes', () => {
+    const libA = graph.nodes.find((n) => n.artifact === 'lib-a')
+    expect(libA?.modules).toEqual(['app'])
   })
 
   it('projectName is my-project', () => {

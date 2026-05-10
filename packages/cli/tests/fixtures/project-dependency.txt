@@ -1,0 +1,4 @@
+runtimeClasspath - Runtime classpath of source set 'main'.
++--- project :app
+|    \--- org.springframework:spring-core:6.1.2
+\--- project :libs:util
