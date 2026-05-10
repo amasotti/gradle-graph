@@ -38,33 +38,39 @@ const chips: Chip[] = [
 </script>
 
 <template>
-  <footer
-    class="flex items-center gap-1 border-t border-slate-200 bg-white px-4 py-1.5 text-xs text-slate-600 shrink-0"
-  >
-    <span class="text-slate-400 mr-1 text-[10px] uppercase tracking-wide">Filter</span>
+  <aside class="legend-cluster">
+    <div class="legend-cluster__label">Scope</div>
 
     <button
       v-for="chip in chips"
       :key="chip.key ?? 'null'"
       type="button"
       :class="[
-        'flex items-center gap-1.5 px-2 py-1 rounded transition-colors',
+        'legend-cluster__chip',
         typeFilter === chip.key
-          ? 'bg-slate-800 text-white'
-          : 'hover:bg-slate-100 text-slate-600',
+          ? 'legend-cluster__chip legend-cluster__chip--active'
+          : 'legend-cluster__chip legend-cluster__chip--idle',
       ]"
       :title="typeFilter === chip.key ? 'Clear filter' : `Show only: ${chip.label}`"
       @click="toggleTypeFilter(chip.key)"
     >
       <span
-        :class="['inline-block w-3 h-3', chip.dot, chip.ring ?? '', chip.border ?? 'rounded-full']"
+        :class="[
+          'legend-cluster__dot',
+          chip.dot,
+          chip.ring ?? '',
+          chip.border ?? 'rounded-full',
+        ]"
       />
       {{ chip.label }}
-      <span v-if="chip.key === 'outdated' && outdatedCount > 0" class="text-yellow-500 font-medium">
+      <span
+        v-if="chip.key === 'outdated' && outdatedCount > 0"
+        class="legend-cluster__count"
+      >
         ({{ outdatedCount }})
       </span>
     </button>
 
-    <span class="ml-auto text-slate-400">size = in-degree</span>
-  </footer>
+    <span class="legend-cluster__hint">size = in-degree</span>
+  </aside>
 </template>

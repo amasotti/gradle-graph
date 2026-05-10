@@ -7,37 +7,49 @@ const { activeConfig, search } = useFilters()
 </script>
 
 <template>
-  <header
-    class="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2 shrink-0"
-  >
-    <h1 class="text-sm font-semibold text-slate-700 mr-4">
-      {{ store.graph?.meta.projectName ?? 'gradle-graph' }}
-    </h1>
+  <header class="control-bar">
+    <div class="control-bar__identity">
+      <p class="control-bar__eyebrow">graph observatory</p>
+      <h1 class="control-bar__title">
+        {{ store.graph?.meta.projectName ?? 'gradle-graph' }}
+      </h1>
+    </div>
 
-    <label class="text-xs text-slate-500 flex items-center gap-2">
-      Configuration
+    <div class="control-bar__status" aria-label="Graph status">
+      <span class="control-bar__status-pill">
+        {{ store.nodeCount }} nodes
+      </span>
+      <span class="control-bar__status-pill">
+        {{ store.edgeCount }} edges
+      </span>
+      <span
+        v-if="store.conflictCount > 0"
+        class="control-bar__status-pill control-bar__status-pill--warning"
+      >
+        {{ store.conflictCount }} conflict{{ store.conflictCount === 1 ? '' : 's' }}
+      </span>
+    </div>
+
+    <label class="control-bar__field">
+      <span class="control-bar__field-label">Configuration</span>
       <select
         v-model="activeConfig"
-        class="text-sm border border-slate-300 rounded px-2 py-1 bg-white"
+        class="control-bar__select"
         data-testid="config-select"
       >
         <option v-for="c in store.configurations" :key="c" :value="c">{{ c }}</option>
       </select>
     </label>
 
-    <input
-      v-model="search"
-      type="search"
-      placeholder="Search group:artifact…"
-      class="text-sm border border-slate-300 rounded px-2 py-1 bg-white w-72"
-      data-testid="search"
-    />
-
-    <span class="ml-auto text-xs text-slate-500">
-      {{ store.nodeCount }} nodes · {{ store.edgeCount }} edges
-      <span v-if="store.conflictCount > 0" class="text-orange-600">
-        · {{ store.conflictCount }} conflict{{ store.conflictCount === 1 ? '' : 's' }}
-      </span>
-    </span>
+    <label class="control-bar__field control-bar__field--search">
+      <span class="control-bar__field-label">Search</span>
+      <input
+        v-model="search"
+        type="search"
+        placeholder="Search packages by name or substring"
+        class="control-bar__input"
+        data-testid="search"
+      />
+    </label>
   </header>
 </template>

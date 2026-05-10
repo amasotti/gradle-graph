@@ -4,6 +4,7 @@ import { type LayoutName, useCytoscape } from '../composables/useCytoscape'
 import { useFilters } from '../composables/useFilters'
 import { useGraphStore } from '../stores/graph'
 
+const layouts = ['fcose', 'concentric', 'breadthfirst'] as const
 const store = useGraphStore()
 const { visibleIds } = useFilters()
 const container = ref<HTMLDivElement | null>(null)
@@ -30,54 +31,54 @@ function pickLayout(name: LayoutName): void {
 </script>
 
 <template>
-  <div class="relative h-full w-full">
+  <div class="graph-canvas">
     <div
       v-if="store.loading"
-      class="absolute inset-0 flex items-center justify-center text-slate-500 z-10 pointer-events-none"
+      class="graph-canvas__state pointer-events-none"
     >
       Loading graph…
     </div>
     <div
       v-else-if="store.error"
-      class="absolute inset-0 flex items-center justify-center text-red-600 z-10"
+      class="graph-canvas__state graph-canvas__state--error"
     >
       Error: {{ store.error }}
     </div>
     <div
       v-else-if="store.nodeCount === 0"
-      class="absolute inset-0 flex items-center justify-center text-slate-500 z-10"
+      class="graph-canvas__state"
     >
       No dependencies found.
     </div>
     <div
       v-if="store.graph !== null && store.nodeCount > 0"
-      class="absolute top-2 right-2 z-20 flex items-center gap-1 bg-white/90 border border-slate-200 rounded shadow-sm p-1 text-xs"
+      class="graph-canvas__overlay"
     >
       <button
-        v-for="opt in (['fcose', 'concentric', 'breadthfirst'] as const)"
+        v-for="opt in layouts"
         :key="opt"
         type="button"
         :class="[
-          'px-2 py-1 rounded',
+          'graph-canvas__overlay-button',
           currentLayout === opt
-            ? 'bg-blue-600 text-white'
-            : 'text-slate-600 hover:bg-slate-100',
+            ? 'graph-canvas__overlay-button--active'
+            : 'graph-canvas__overlay-button--idle',
         ]"
         :title="opt === 'fcose' ? 'Force-directed' : opt === 'concentric' ? 'Rings by depth' : 'Tree (top → bottom)'"
         @click="pickLayout(opt)"
       >
         {{ opt === 'fcose' ? 'Force' : opt === 'concentric' ? 'Rings' : 'Tree' }}
       </button>
-      <span class="w-px h-4 bg-slate-200 mx-1"></span>
+      <span class="graph-canvas__overlay-separator"></span>
       <button
         type="button"
-        class="px-2 py-1 rounded text-slate-600 hover:bg-slate-100"
+        class="graph-canvas__overlay-button graph-canvas__overlay-button--idle"
         title="Re-run current layout"
         @click="runLayout()"
       >
         ↻ Re-layout
       </button>
     </div>
-    <div ref="container" class="h-full w-full" />
+    <div ref="container" class="graph-canvas__surface" />
   </div>
 </template>

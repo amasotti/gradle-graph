@@ -48,6 +48,16 @@ describe('DetailPanel', () => {
     expect(wrapper.text()).toContain('Nodes')
   })
 
+  it('shows the redesigned project summary empty state', () => {
+    const store = useGraphStore()
+    store.graph = makeGraph()
+
+    const wrapper = mount(DetailPanel)
+
+    expect(wrapper.text()).toContain('Project radar')
+    expect(wrapper.text()).toContain('Click a node to inspect')
+  })
+
   it('renders metadata fields for selected node', () => {
     const store = useGraphStore()
     store.graph = makeGraph()

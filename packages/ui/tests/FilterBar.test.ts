@@ -40,6 +40,19 @@ describe('FilterBar', () => {
     expect((input.element as HTMLInputElement).value).toBe('spring')
   })
 
+  it('renders graph status and the new search placeholder', () => {
+    const store = useGraphStore()
+    store.graph = makeGraph()
+
+    const wrapper = mount(FilterBar)
+
+    expect(wrapper.text()).toContain('demo')
+    expect(wrapper.text()).toContain('nodes')
+    expect(wrapper.get('[data-testid="search"]').attributes('placeholder')).toContain(
+      'Search packages'
+    )
+  })
+
   it('uses store-backed filter state instead of leaking module-global state', async () => {
     const store = useGraphStore()
     store.graph = makeGraph()

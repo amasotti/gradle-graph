@@ -9,14 +9,15 @@ useGraphData()
 </script>
 
 <template>
-  <div class="h-full flex flex-col">
+  <div class="app-shell">
+    <div class="app-shell__backdrop" aria-hidden="true" />
     <FilterBar />
-    <main class="flex-1 flex min-h-0">
-      <div class="flex-1 min-w-0">
+    <main class="app-shell__main">
+      <div class="app-shell__graph-stage">
         <GraphCanvas />
+        <Legend />
       </div>
       <DetailPanel />
     </main>
-    <Legend />
   </div>
 </template>
