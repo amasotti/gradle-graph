@@ -1,7 +1,7 @@
 # gradle-graph
 
-Interactive visualizer for the **external dependency graph** of a Gradle/Kotlin project. CLI parses
-`./gradlew dependencies`, enriches each `group:artifact:version` with metadata (deps.dev → Maven Central POM → local
+A simple ts-based tool for generating and rendering an **external dependency graph** of a Gradle/Kotlin project. 
+The CLI package parses `./gradlew dependencies`, enriches each `group:artifact:version` with metadata (deps.dev → Maven Central POM → local
 Gradle cache), and serves a Vue 3 + Cytoscape.js dashboard on `http://127.0.0.1:7777`.
 
 > **Status:** MVP (v0.1.0). Single-config text adapter, deps.dev enrichment, force-directed graph with detail panel. See
@@ -53,7 +53,7 @@ The `-c` flag accepts any Gradle configuration name. Useful ones beyond the defa
 
 | Configuration          | What it shows                                                              |
 | ---------------------- | -------------------------------------------------------------------------- |
-| `runtimeClasspath`     | What ships at runtime — the default                                        |
+| `runtimeClasspath`     | What ships at runtime — the *default*                                      |
 | `compileClasspath`     | Compile-time deps only; excludes runtime-only libs (JDBC drivers, Logback) |
 | `testRuntimeClasspath` | Runtime + test deps (JUnit, MockK, Testcontainers)                         |
 | `testCompileClasspath` | Test compile surface; useful to audit test-scoped API exposure             |
@@ -84,7 +84,7 @@ gradle-graph . --gradle-cmd "./scripts/setup-env-then-gradlew.sh"
 
 ---
 
-## Testing the MVP
+## Testing
 
 ### 1. Verify the build & unit tests
 
@@ -107,42 +107,7 @@ Pick any Gradle project with a working wrapper. Examples that work well:
 node packages/cli/dist/index.js /path/to/gradle-project
 ```
 
-What you should see:
-
-- Terminal: `gradle-graph serving on http://127.0.0.1:7777`
-- Browser auto-opens (skip with `--no-open`)
-- Force-directed graph renders, modules in **teal**, direct deps in **blue**, transitives in **slate gray**
-- **Top bar:** project name, configuration dropdown, search box, node/edge counts
-- **Click a node:** right panel populates with description, license, repo, homepage, published date, configurations,
-  in-degree, depth
-- **Filter / search:** typing filters the graph; switching configuration narrows visibility
-- **Empty selection:** right panel shows project summary (nodes / edges / conflicts / configurations)
-
-### 3. Quick non-Gradle smoke (no Gradle needed)
-
-Drive the UI against the dev server with mock data via `--json` to confirm the parser+model end of the pipeline:
-
-```bash
-# Inspect the wire format
-node packages/cli/dist/index.js /path/to/gradle-project --json | jq '.meta'
-node packages/cli/dist/index.js /path/to/gradle-project --json | jq '.elements.nodes | length'
-```
-
-### 4. Frontend dev (hot reload)
-
-Two terminals:
-
-```bash
-# Terminal A: CLI on :7777 (serves /api/*; UI assets are also served from ui-dist)
-pnpm --filter @gradle-graph/cli dev -- /path/to/gradle-project
-
-# Terminal B: Vite on :5173 (proxies /api → :7777)
-pnpm --filter @gradle-graph/ui dev
-```
-
-Open `http://localhost:5173`. Edits to Vue components hot-reload.
-
-### 5. API spot checks
+### API spot checks
 
 With the server running:
 
@@ -151,19 +116,6 @@ curl -s http://127.0.0.1:7777/api/health
 curl -s http://127.0.0.1:7777/api/graph | jq '.meta'
 curl -s http://127.0.0.1:7777/api/node/<group>:<artifact>:<version> | jq
 ```
-
-Wire format: `specs/SPECS.md §7.2`.
-
-### 6. What "good" looks like (acceptance signals)
-
-- [ ] CLI exits 0 with `--help`
-- [ ] `pnpm test` → 130 passing
-- [ ] CLI run against a real project: graph renders within budget (cold parse + enrich, 250 nodes < 8s —
-  `specs/SPECS.md §16`)
-- [ ] Clicking a node populates the detail panel
-- [ ] `--json` prints valid JSON; `jq '.elements.nodes | length' > 0`
-- [ ] `--offline` works without internet (uses local Gradle cache POMs)
-- [ ] `--port 8080` honored; `--no-open` suppresses browser
 
 ---
 
@@ -192,8 +144,3 @@ See `AGENTS.md` for working conventions and `specs/SPECS.md` for the full design
 | `pnpm lint` / `pnpm format` / `pnpm check` | Biome v2                                           |
 
 ---
-
-## Roadmap
-
-`specs/PLAN.md` — phases 11–18 cover multi-config + conflict highlighting, `dependencyInsight` "why" panel, init-script
-adapter, OSV advisories, license report, module-isolated views, static HTML export, Playwright E2E.
