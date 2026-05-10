@@ -1,5 +1,9 @@
 # gradle-graph
 
+<p align="center">
+  <img src="docs/banner.svg" alt="gradle-graph banner" width="100%"/>
+</p>
+
 `gradle-graph` is a TypeScript CLI tool that produces an interactive, browser-based visualization of the **external
 dependency graph** of a Gradle project. 
 The CLI package parses `./gradlew dependencies`, enriches each `group:artifact:version` with metadata (deps.dev → Maven Central POM → local

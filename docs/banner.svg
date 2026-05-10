@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <defs>
+    <!-- Background -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#0f1c2e"/>
+    </linearGradient>
+
+    <!-- Dot grid -->
+    <pattern id="dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="0.5" cy="0.5" r="0.65" fill="#1e293b"/>
+    </pattern>
+
+    <!-- Glow: root node (strong) -->
+    <filter id="glow-root" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Glow: level-1 nodes (soft) -->
+    <filter id="glow-sm" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Node fill gradients -->
+    <radialGradient id="ngRoot">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </radialGradient>
+    <radialGradient id="ngBlue">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </radialGradient>
+    <radialGradient id="ngPurple">
+      <stop offset="0%" stop-color="#c4b5fd"/>
+      <stop offset="100%" stop-color="#7e22ce"/>
+    </radialGradient>
+    <radialGradient id="ngAmber">
+      <stop offset="0%" stop-color="#fcd34d"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+    <radialGradient id="ngTeal">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </radialGradient>
+    <radialGradient id="ngOrange">
+      <stop offset="0%" stop-color="#fdba74"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </radialGradient>
+    <radialGradient id="ngPink">
+      <stop offset="0%" stop-color="#f9a8d4"/>
+      <stop offset="100%" stop-color="#be185d"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ── Background ────────────────────────────────────────────── -->
+  <rect width="1200" height="360" rx="12" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="12" fill="url(#dots)" opacity="0.35"/>
+
+  <!-- ── Graph: level-2 → level-1 edges ───────────────────────── -->
+  <line x1="715" y1="100" x2="624" y2="58"  stroke="#1e3a5f" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="715" y1="100" x2="630" y2="150" stroke="#1e3a5f" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="710" y1="262" x2="622" y2="296" stroke="#3a1e5f" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="710" y1="262" x2="632" y2="248" stroke="#3a1e5f" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="950" y1="100" x2="1052" y2="52"  stroke="#5f3a1e" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="950" y1="100" x2="1056" y2="150" stroke="#5f3a1e" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="945" y1="262" x2="1056" y2="218" stroke="#1e5f4a" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="945" y1="262" x2="1048" y2="318" stroke="#1e5f4a" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="1046" y1="180" x2="1128" y2="128" stroke="#5f2e1e" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="1046" y1="180" x2="1130" y2="238" stroke="#5f2e1e" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="616"  y1="180" x2="535"  y2="128" stroke="#5f1e3a" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="616"  y1="180" x2="538"  y2="238" stroke="#5f1e3a" stroke-width="1" stroke-opacity="0.5"/>
+
+  <!-- ── Graph: root → level-1 edges ──────────────────────────── -->
+  <line x1="830" y1="180" x2="715"  y2="100" stroke="#2a5a2a" stroke-width="1.8" stroke-opacity="0.65"/>
+  <line x1="830" y1="180" x2="710"  y2="262" stroke="#3a2a5a" stroke-width="1.8" stroke-opacity="0.65"/>
+  <line x1="830" y1="180" x2="950"  y2="100" stroke="#5a3a2a" stroke-width="1.8" stroke-opacity="0.65"/>
+  <line x1="830" y1="180" x2="945"  y2="262" stroke="#2a5a48" stroke-width="1.8" stroke-opacity="0.65"/>
+  <line x1="830" y1="180" x2="1046" y2="180" stroke="#5a2a2a" stroke-width="1.8" stroke-opacity="0.65"/>
+  <line x1="830" y1="180" x2="616"  y2="180" stroke="#5a2a3a" stroke-width="1.8" stroke-opacity="0.65"/>
+
+  <!-- ── Graph: level-2 nodes ──────────────────────────────────── -->
+  <circle cx="624"  cy="58"  r="8" fill="#1a2d4a" stroke="#3b82f6" stroke-width="1" opacity="0.80"/>
+  <circle cx="630"  cy="150" r="8" fill="#1a2d4a" stroke="#3b82f6" stroke-width="1" opacity="0.80"/>
+  <circle cx="622"  cy="296" r="8" fill="#2d1a4a" stroke="#8b5cf6" stroke-width="1" opacity="0.80"/>
+  <circle cx="632"  cy="248" r="8" fill="#2d1a4a" stroke="#8b5cf6" stroke-width="1" opacity="0.80"/>
+  <circle cx="1052" cy="52"  r="8" fill="#4a2d1a" stroke="#f59e0b" stroke-width="1" opacity="0.80"/>
+  <circle cx="1056" cy="150" r="8" fill="#4a2d1a" stroke="#f59e0b" stroke-width="1" opacity="0.80"/>
+  <circle cx="1056" cy="218" r="8" fill="#1a4a3a" stroke="#14b8a6" stroke-width="1" opacity="0.80"/>
+  <circle cx="1048" cy="318" r="8" fill="#1a4a3a" stroke="#14b8a6" stroke-width="1" opacity="0.80"/>
+  <circle cx="1128" cy="128" r="7" fill="#4a2a1a" stroke="#f97316" stroke-width="1" opacity="0.75"/>
+  <circle cx="1130" cy="238" r="7" fill="#4a2a1a" stroke="#f97316" stroke-width="1" opacity="0.75"/>
+  <circle cx="535"  cy="128" r="7" fill="#4a1a2d" stroke="#ec4899" stroke-width="1" opacity="0.75"/>
+  <circle cx="538"  cy="238" r="7" fill="#4a1a2d" stroke="#ec4899" stroke-width="1" opacity="0.75"/>
+
+  <!-- ── Graph: level-1 nodes ──────────────────────────────────── -->
+  <circle cx="715" cy="100" r="17" fill="url(#ngBlue)"   filter="url(#glow-sm)"/>
+  <text x="715" y="127" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-family="'SF Mono','Fira Code',monospace">spring-boot</text>
+
+  <circle cx="710" cy="262" r="17" fill="url(#ngPurple)" filter="url(#glow-sm)"/>
+  <text x="710" y="289" text-anchor="middle" fill="#c4b5fd" font-size="9.5" font-family="'SF Mono','Fira Code',monospace">kotlin-stdlib</text>
+
+  <circle cx="950" cy="100" r="17" fill="url(#ngAmber)"  filter="url(#glow-sm)"/>
+  <text x="950" y="127" text-anchor="middle" fill="#fcd34d" font-size="9.5" font-family="'SF Mono','Fira Code',monospace">jackson</text>
+
+  <circle cx="945" cy="262" r="17" fill="url(#ngTeal)"   filter="url(#glow-sm)"/>
+  <text x="945" y="289" text-anchor="middle" fill="#5eead4" font-size="9.5" font-family="'SF Mono','Fira Code',monospace">coroutines</text>
+
+  <circle cx="1046" cy="180" r="14" fill="url(#ngOrange)" filter="url(#glow-sm)"/>
+  <text x="1046" y="204" text-anchor="middle" fill="#fdba74" font-size="9" font-family="'SF Mono','Fira Code',monospace">slf4j-api</text>
+
+  <circle cx="616" cy="180" r="14" fill="url(#ngPink)"   filter="url(#glow-sm)"/>
+  <text x="616" y="204" text-anchor="middle" fill="#f9a8d4" font-size="9" font-family="'SF Mono','Fira Code',monospace">hibernate</text>
+
+  <!-- ── Graph: root node (:app) ───────────────────────────────── -->
+  <circle cx="830" cy="180" r="27" fill="url(#ngRoot)" filter="url(#glow-root)"/>
+  <text x="830" y="184" text-anchor="middle" fill="white" font-size="12" font-family="'SF Mono','Fira Code',monospace" font-weight="bold">:app</text>
+
+  <!-- ── Text section ──────────────────────────────────────────── -->
+  <!-- Title -->
+  <text x="62" y="138" font-family="'SF Pro Display','Segoe UI',system-ui,-apple-system,sans-serif" font-size="68" font-weight="800" letter-spacing="-2" fill="#f1f5f9">gradle</text>
+  <text x="62" y="214" font-family="'SF Pro Display','Segoe UI',system-ui,-apple-system,sans-serif" font-size="68" font-weight="800" letter-spacing="-2" fill="#4ade80">-graph</text>
+
+  <!-- Tagline -->
+  <text x="66" y="248" font-family="'SF Pro Display','Segoe UI',system-ui,-apple-system,sans-serif" font-size="16" fill="#64748b" letter-spacing="0.2">Visualize your Gradle dependency graph</text>
+
+  <!-- Tech pills — row 1 -->
+  <rect x="66" y="268" width="102" height="24" rx="12" fill="#0f1f38" stroke="#1d4ed8" stroke-width="1"/>
+  <text x="117" y="284" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="'SF Mono','Fira Code',monospace">TypeScript</text>
+
+  <rect x="178" y="268" width="62" height="24" rx="12" fill="#0a1f14" stroke="#16a34a" stroke-width="1"/>
+  <text x="209" y="284" text-anchor="middle" fill="#4ade80" font-size="11" font-family="'SF Mono','Fira Code',monospace">Vue 3</text>
+
+  <rect x="250" y="268" width="94" height="24" rx="12" fill="#22180a" stroke="#d97706" stroke-width="1"/>
+  <text x="297" y="284" text-anchor="middle" fill="#fcd34d" font-size="11" font-family="'SF Mono','Fira Code',monospace">Cytoscape</text>
+
+  <!-- Tech pills — row 2 -->
+  <rect x="66"  y="302" width="72" height="24" rx="12" fill="#141414" stroke="#475569" stroke-width="1"/>
+  <text x="102" y="318" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="'SF Mono','Fira Code',monospace">Fastify</text>
+
+  <rect x="148" y="302" width="70" height="24" rx="12" fill="#0a2222" stroke="#0f766e" stroke-width="1"/>
+  <text x="183" y="318" text-anchor="middle" fill="#5eead4" font-size="11" font-family="'SF Mono','Fira Code',monospace">Gradle</text>
+
+  <rect x="228" y="302" width="64" height="24" rx="12" fill="#1c1a0a" stroke="#ca8a04" stroke-width="1"/>
+  <text x="260" y="318" text-anchor="middle" fill="#fde68a" font-size="11" font-family="'SF Mono','Fira Code',monospace">pnpm</text>
+
+  <!-- Outer border -->
+  <rect width="1200" height="360" rx="12" fill="none" stroke="#1e293b" stroke-width="1"/>
+</svg>
