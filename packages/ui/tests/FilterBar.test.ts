@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import FilterBar from '../src/components/FilterBar.vue'
+import { useFilters } from '../src/composables/useFilters'
 import { useGraphStore } from '../src/stores/graph'
 
 function makeGraph(): CytoscapeGraph {
@@ -37,5 +38,23 @@ describe('FilterBar', () => {
     const input = wrapper.find('[data-testid="search"]')
     await input.setValue('spring')
     expect((input.element as HTMLInputElement).value).toBe('spring')
+  })
+
+  it('uses store-backed filter state instead of leaking module-global state', async () => {
+    const store = useGraphStore()
+    store.graph = makeGraph()
+
+    const firstFilters = useFilters()
+    firstFilters.search.value = 'guava'
+
+    const wrapper = mount(FilterBar)
+    const input = wrapper.find('[data-testid="search"]')
+    expect((input.element as HTMLInputElement).value).toBe('guava')
+
+    const secondFilters = useFilters()
+    secondFilters.search.value = 'spring'
+    await wrapper.vm.$nextTick()
+
+    expect(firstFilters.search.value).toBe('spring')
   })
 })

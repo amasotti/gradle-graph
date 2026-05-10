@@ -1,46 +1,39 @@
 import type { CytoscapeNode } from '@gradle-graph/shared'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useGraphStore } from '../stores/graph'
 
 export type TypeFilter = 'module' | 'direct' | 'transitive' | 'conflict' | 'outdated' | null
-
-const _activeConfig = ref<string | null>(null)
-const _search = ref('')
-const _typeFilter = ref<TypeFilter>(null)
 
 export function useFilters() {
   const store = useGraphStore()
 
   const activeConfig = computed<string | null>({
-    get: () => {
-      if (_activeConfig.value !== null) return _activeConfig.value
-      return store.configurations[0] ?? null
-    },
+    get: () => store.activeConfig,
     set: (v) => {
-      _activeConfig.value = v
+      store.activeConfig = v
     },
   })
 
   const search = computed<string>({
-    get: () => _search.value,
+    get: () => store.search,
     set: (v) => {
-      _search.value = v
+      store.search = v
     },
   })
 
   const typeFilter = computed<TypeFilter>({
-    get: () => _typeFilter.value,
+    get: () => store.typeFilter,
     set: (v) => {
-      _typeFilter.value = v
+      store.typeFilter = v
     },
   })
 
   function toggleTypeFilter(f: TypeFilter): void {
-    _typeFilter.value = _typeFilter.value === f ? null : f
+    store.typeFilter = store.typeFilter === f ? null : f
   }
 
   function nodeMatchesType(node: CytoscapeNode): boolean {
-    switch (_typeFilter.value) {
+    switch (store.typeFilter) {
       case 'module':
         return node.data.isModule
       case 'direct':
@@ -59,7 +52,7 @@ export function useFilters() {
   function nodeVisible(node: CytoscapeNode): boolean {
     const cfg = activeConfig.value
     if (cfg !== null && !node.data.configurations.includes(cfg)) return false
-    const q = _search.value.trim().toLowerCase()
+    const q = store.search.trim().toLowerCase()
     if (q.length > 0) {
       const hay = `${node.data.group}:${node.data.artifact}`.toLowerCase()
       if (!hay.includes(q)) return false

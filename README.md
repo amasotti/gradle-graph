@@ -4,122 +4,119 @@
   <img src="docs/banner.svg" alt="gradle-graph banner" width="100%"/>
 </p>
 
-`gradle-graph` is a TypeScript CLI tool that produces an interactive, browser-based visualization of the **external
-dependency graph** of a Gradle project. 
-The CLI package parses `./gradlew dependencies`, enriches each `group:artifact:version` with metadata (deps.dev → Maven Central POM → local
-Gradle cache), and serves a Vue 3 + Cytoscape.js dashboard on `http://127.0.0.1:7777`.
+Interactive dependency graph for Gradle projects — runs locally, opens in your browser, exits when you're done.
 
-> **Status:** MVP (v0.1.0). Single-config text adapter, deps.dev enrichment, force-directed graph with detail panel. See
-`specs/PLAN.md` for roadmap.
+Point it at any Gradle project:
+
+```bash
+gradle-graph /path/to/your/gradle/project
+```
+
+It runs `./gradlew :module:dependencies`, enriches each dependency with metadata from deps.dev / Maven Central, and serves a force-directed graph at `http://127.0.0.1:7777`. Click a node for version info, licenses, and whether you're behind.
+
+No sign-up. No telemetry. Nothing leaves your machine except metadata lookups to deps.dev.
 
 ---
 
 ## Requirements
 
-- Node.js ≥ 24
-- pnpm 11 (`corepack enable` works)
-- A Gradle project with a working `./gradlew` (Gradle 6.x–9.x)
+- Node.js ≥ 24, pnpm 11 (`corepack enable`)
+- A Gradle project with a working `./gradlew` (Gradle 6–9)
 
 ---
 
-## Quickstart (from source)
+## Quickstart
 
 ```bash
-pnpm install
-pnpm build
+pnpm install && pnpm build
 node packages/cli/dist/index.js /path/to/your/gradle/project
 ```
 
-Browser opens at `http://127.0.0.1:7777`. `Ctrl-C` in the terminal stops the server.
+Browser opens automatically. `Ctrl-C` stops the server.
 
-### Common flags
+---
+
+## Options
 
 ```
 gradle-graph [path] [options]
 
   -c, --config <name...>    Gradle configurations (default: runtimeClasspath)
   -m, --module <name...>    Limit to specific modules
-  --port <number>           Server port (auto-increments 7777-7799 if taken)
-  --no-open                 Do not open browser
+  --port <number>           Server port (auto-increments 7777–7799 if taken)
+  --no-open                 Don't open browser
   --no-cache                Bypass enrichment cache
-  --offline                 Skip network enrichment (local Gradle cache + on-disk cache only)
-  --gradle-args <args>      Extra args forwarded to gradlew (whitespace-split)
-  --gradle-cmd <cmd>        Replace ./gradlew with a custom invocation, e.g.
-                            "doppler run -- ./gradlew" or "./scripts/ci-wrapper.sh"
-  --json                    Print Cytoscape JSON to stdout, do not start server
-  -v, --verbose             Verbose logs
+  --offline                 Skip network calls (local Gradle cache only)
+  --gradle-cmd <cmd>        Replace ./gradlew (see below)
+  --gradle-args <args>      Extra args forwarded to gradlew
+  --json                    Print Cytoscape JSON to stdout, skip server
+  -v, --verbose             Debug logs
 ```
 
-A `.gradle-graph.json` / `.gradle-graph.yml` at the project root supplies defaults; CLI flags override.
+Project-level defaults go in `.gradle-graph.json` or `.gradle-graph.yml` at the project root. CLI flags override.
 
-#### Useful Gradle configurations
+### Configurations worth knowing
 
-The `-c` flag accepts any Gradle configuration name. Useful ones beyond the default:
+| Configuration | Shows |
+|---|---|
+| `runtimeClasspath` | What ships at runtime _(default)_ |
+| `compileClasspath` | Compile-time only — excludes runtime-only libs |
+| `testRuntimeClasspath` | Runtime + test deps (JUnit, Testcontainers, …) |
+| `testCompileClasspath` | Test compile surface; useful for auditing test API leaks |
+| `annotationProcessor` | Kapt/APT processors — often surprisingly large |
 
-| Configuration          | What it shows                                                              |
-| ---------------------- | -------------------------------------------------------------------------- |
-| `runtimeClasspath`     | What ships at runtime — the *default*                                      |
-| `compileClasspath`     | Compile-time deps only; excludes runtime-only libs (JDBC drivers, Logback) |
-| `testRuntimeClasspath` | Runtime + test deps (JUnit, MockK, Testcontainers)                         |
-| `testCompileClasspath` | Test compile surface; useful to audit test-scoped API exposure             |
-| `annotationProcessor`  | Kapt/APT processors only — often surprisingly large                        |
-
-You can pass multiple configurations at once. The graph then shows all of them, and the configuration dropdown in the UI lets you switch between views:
+Pass multiple at once; the UI lets you switch between them:
 
 ```bash
-# See runtime vs test surface side-by-side
 gradle-graph . -c runtimeClasspath testRuntimeClasspath
-
-# Audit annotation processor overhead
-gradle-graph . -c annotationProcessor
 ```
 
-#### Projects with secrets or custom env
-
-Some projects need env vars injected before Gradle can resolve dependencies (e.g. private artifact repos). Use
-`--gradle-cmd`:
+### Private repos / secrets
 
 ```bash
-# Doppler secret injection
 gradle-graph . --gradle-cmd "doppler run -- ./gradlew"
-
-# AWS CodeArtifact or custom wrapper
-gradle-graph . --gradle-cmd "./scripts/setup-env-then-gradlew.sh"
+gradle-graph . --gradle-cmd "./scripts/ci-gradlew.sh"
 ```
 
 ---
 
-## Testing
+## The graph
 
-### 1. Verify the build & unit tests
+Nodes are sized by **in-degree** — how many other dependencies pull this one in. Visual encoding:
+
+| Style | Meaning |
+|---|---|
+| Gray | External dependency |
+| Teal / rounded | Your own Gradle module |
+| Yellow dashed border | Outdated (newer version available) |
+| Orange solid border | Version conflict |
+
+**Filters** — narrow by configuration, text search, or type (direct / transitive / conflict / outdated).
+
+**Detail panel** — click any node: version, licenses, description, repo link, publish date.
+
+---
+
+## Development
 
 ```bash
-pnpm install
-pnpm typecheck                 # all packages clean
-pnpm test                      # 125 CLI + 5 UI tests
-pnpm build                     # produces packages/cli/dist + packages/cli/ui-dist
-node packages/cli/dist/index.js --help   # smoke
+# Two terminals
+pnpm --filter @gradle-graph/cli dev -- ./path/to/gradle-project  # API on :7777
+pnpm --filter @gradle-graph/ui dev                               # Vite on :5173
+
+pnpm typecheck
+pnpm test
+pnpm test:integration   # requires INTEGRATION=1
+pnpm build              # shared → cli → ui; UI dist bundled into CLI
+pnpm lint && pnpm format
 ```
 
-### 2. Run against a real Gradle project
-
-Pick any Gradle project with a working wrapper. Examples that work well:
-
-- A Spring Boot starter (`spring init --dependencies=web,data-jpa demo`)
-- Any Kotlin/JVM repo you have locally
-
-```bash
-node packages/cli/dist/index.js /path/to/gradle-project
-```
-
-### API spot checks
-
-With the server running:
+API spot checks while the server is running:
 
 ```bash
 curl -s http://127.0.0.1:7777/api/health
 curl -s http://127.0.0.1:7777/api/graph | jq '.meta'
-curl -s http://127.0.0.1:7777/api/node/<group>:<artifact>:<version> | jq
+curl -s "http://127.0.0.1:7777/api/node/com.example:lib:1.0" | jq
 ```
 
 ---
@@ -128,24 +125,13 @@ curl -s http://127.0.0.1:7777/api/node/<group>:<artifact>:<version> | jq
 
 ```
 packages/
-├── shared/   Wire-format types (Graph, Node, Edge, Metadata) — single source of truth
-├── cli/      Adapters, enrichment, Fastify server, static handler
+├── shared/   TypeScript types — single source of truth
+├── cli/      Gradle adapter, enrichment pipeline, Fastify server
 └── ui/       Vue 3 + Pinia + Cytoscape.js (fcose layout)
 ```
 
-See `AGENTS.md` for working conventions and `specs/SPECS.md` for the full design.
+For the full design: [`docs/architecture.md`](docs/architecture.md) · [`SPECS.md`](SPECS.md)
 
 ---
 
-## Scripts
-
-| Script                                     | What                                               |
-|--------------------------------------------|----------------------------------------------------|
-| `pnpm install`                             | install workspace deps                             |
-| `pnpm build`                               | shared → ui → embed UI dist into CLI → cli         |
-| `pnpm test`                                | unit + component tests                             |
-| `pnpm test:integration`                    | integration tests (gated by `INTEGRATION=1`)       |
-| `pnpm typecheck`                           | builds shared, then `tsc --noEmit` across packages |
-| `pnpm lint` / `pnpm format` / `pnpm check` | Biome v2                                           |
-
----
+> **Status:** MVP (v0.1). Core pipeline is stable. Roadmap in `SPECS.md §18`.
