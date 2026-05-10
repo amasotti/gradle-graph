@@ -17,9 +17,10 @@ export interface GradleInsightServiceOpts {
 type ExecFn = (cmd: string, args: string[], cwd: string) => Promise<ExecResult>
 
 function isCoordinateLine(line: string): boolean {
-  if (line.length === 0) return false
-  if (line.startsWith('project ')) return true
-  return /^[^|\s\\+].+:.+/.test(line)
+  const trimmed = line.trim()
+  if (trimmed.length === 0) return false
+  if (/^project\s+:[^\s]+$/.test(trimmed)) return true
+  return /^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+(?::[^\s]+)?(?:\s*->\s*[^\s]+)?$/.test(trimmed)
 }
 
 function stripTreePrefix(line: string): string | null {

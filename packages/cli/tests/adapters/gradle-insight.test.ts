@@ -32,4 +32,23 @@ describe('parseDependencyInsightOutput', () => {
       },
     ])
   })
+
+  it('ignores Gradle daemon preamble text before the insight report', () => {
+    const output = String.raw`To honour the JVM settings for this build a single-use Daemon process will be forked.
+
+https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon
+
+commons-codec:commons-codec:1.7
+\--- scm
+`
+
+    const report = parseDependencyInsightOutput(output, {
+      dependency: 'commons-codec:commons-codec',
+      configuration: 'scm',
+      module: 'app',
+    })
+
+    expect(report.summary).toBe('commons-codec:commons-codec:1.7')
+    expect(report.paths).toEqual([{ nodes: ['commons-codec:commons-codec:1.7', 'scm'] }])
+  })
 })
