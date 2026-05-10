@@ -1,6 +1,7 @@
 # AGENTS.md
 
-Operational guide for AI coding agents (Claude Code, Cursor, Copilot, etc.) working in this repository. Read this **before** any other file in the repo. The full design lives in `SPECS.md`; this file is the short, opinionated "how to work here" companion.
+Operational guide for AI coding agents working in this repository. 
+Read this **before** any other file in the repo. The full design lives in `SPECS.md`; this file is the short, opinionated "how to work here" companion.
 
 ## Project at a glance
 

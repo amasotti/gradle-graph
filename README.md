@@ -1,6 +1,7 @@
 # gradle-graph
 
-A simple ts-based tool for generating and rendering an **external dependency graph** of a Gradle/Kotlin project. 
+`gradle-graph` is a TypeScript CLI tool that produces an interactive, browser-based visualization of the **external
+dependency graph** of a Gradle project. 
 The CLI package parses `./gradlew dependencies`, enriches each `group:artifact:version` with metadata (deps.dev → Maven Central POM → local
 Gradle cache), and serves a Vue 3 + Cytoscape.js dashboard on `http://127.0.0.1:7777`.
 

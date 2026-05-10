@@ -77,70 +77,6 @@ server; `Ctrl-C` in the terminal does.
 
 ## 4. Repository layout
 
-```
-gradle-graph/
-├── package.json
-├── tsconfig.json
-├── README.md
-├── SPECS.md
-├── AGENTS.md
-├── pnpm-workspace.yaml
-└── packages/
-    ├── shared/
-    │   └── src/types.ts                  Shared TS types (Graph, Node, Edge, Metadata)
-    ├── cli/
-    │   ├── package.json
-    │   ├── src/
-    │   │   ├── index.ts                  CLI entry, commander.js
-    │   │   ├── adapters/
-    │   │   │   ├── types.ts              DependencySource interface
-    │   │   │   ├── gradle-text.ts        Parses ./gradlew dependencies
-    │   │   │   ├── gradle-insight.ts     Per-node dependencyInsight
-    │   │   │   └── gradle-init-script.ts (v1.1) Init-script JSON adapter
-    │   │   ├── enrichment/
-    │   │   │   ├── deps-dev.ts           https://api.deps.dev client
-    │   │   │   ├── pom-cache.ts          ~/.gradle/caches/.../pom reader
-    │   │   │   ├── cache.ts              ~/.cache/gradle-graph/<g>/<a>/<v>.json
-    │   │   │   └── enricher.ts           Orchestrates: cache → POM → deps.dev
-    │   │   ├── server/
-    │   │   │   ├── server.ts             Fastify setup, port discovery
-    │   │   │   ├── routes.ts             /api/* handlers
-    │   │   │   └── static.ts             Serves UI assets
-    │   │   ├── model/
-    │   │   │   ├── graph.ts              GraphNode, GraphEdge, Graph types
-    │   │   │   └── coords.ts             GAV (group:artifact:version) helpers
-    │   │   └── util/
-    │   │       ├── gradle-detect.ts      Find ./gradlew, project name, modules
-    │   │       ├── logger.ts             pino, structured logs
-    │   │       └── exec.ts               spawn wrapper
-    │   └── tests/
-    │       ├── fixtures/                 Real `dependencies` outputs
-    │       └── adapters/gradle-text.test.ts
-    └── ui/
-        ├── package.json
-        ├── vite.config.ts
-        ├── index.html
-        └── src/
-            ├── main.ts                   Vue 3 entry
-            ├── App.vue
-            ├── components/
-            │   ├── GraphCanvas.vue       Cytoscape host
-            │   ├── DetailPanel.vue       Right-hand node detail
-            │   ├── FilterBar.vue         Top bar
-            │   ├── Legend.vue
-            │   └── SearchBox.vue
-            ├── composables/
-            │   ├── useGraphData.ts       Fetches /api/graph
-            │   ├── useCytoscape.ts       Wraps cy instance lifecycle
-            │   └── useFilters.ts         Filter state, derived view
-            ├── stores/
-            │   └── graph.ts              Pinia store
-            ├── api/
-            │   └── client.ts             Typed fetch wrappers
-            └── types/
-                └── graph.ts              Re-exports from packages/shared
-```
-
 Monorepo via pnpm workspaces. The `shared` package keeps the wire-format types in one place so the UI never drifts from
 the server.
 
@@ -196,7 +132,7 @@ pair. Aggregates output.
 - Lines starting with `\---` are last children; `+---` are non-last children. Both are parsed identically; the
   box-drawing distinction matters only for indent inference.
 
-**Stable across:** Gradle 6.x through 9.x. Snapshot tests cover Gradle 7, 8, 9 outputs.
+**Stable across:** Assume compatibility only from Gradle 8 onwards.
 
 **Failure modes the parser must handle:**
 
@@ -444,41 +380,7 @@ conflicts found, license breakdown.
 - **Label:** `artifact` only (group on hover); for modules, the module name
 - **Edge:** thin gray line, opacity 0.4; on node hover, highlight 1-hop edges
 
-### 9.4 Layout
-
-`cytoscape-fcose` with parameters tuned for ~500 nodes:
-
-```javascript
-{
-    name: 'fcose',
-        quality
-:
-    'default',
-        randomize
-:
-    false,
-        animate
-:
-    false,           // Animation hurts on large graphs
-        nodeRepulsion
-:
-    8000,
-        idealEdgeLength
-:
-    80,
-        edgeElasticity
-:
-    0.45,
-        gravity
-:
-    0.25,
-        packComponents
-:
-    true,
-}
-```
-
-### 9.5 Filters
+### Filters
 
 - **Configurations:** multi-select, AND logic (a node is shown if it appears in ≥1 selected configuration).
 - **Search:** substring match on `group:artifact`, fuzzy match via `fuse.js` if perf allows. Selected match centers the
@@ -489,7 +391,7 @@ conflicts found, license breakdown.
 Filter state lives in Pinia. Cytoscape elements are not re-created on filter change; they're shown/hidden via
 `.style('display', 'none')` for performance.
 
-### 9.6 Detail panel content
+### Detail panel content
 
 When a node is selected:
 
@@ -609,8 +511,6 @@ CLI flags override file settings.
   Gradle for real; gated behind `INTEGRATION=1` env var.
 - **Frontend component tests** (vitest + @vue/test-utils) for `DetailPanel`, `FilterBar`. Cytoscape canvas is not
   unit-tested (snapshot tests would be brittle).
-- **E2E** (Playwright, v1.1) — one test that opens the UI on a fixture project, clicks a node, asserts the panel
-  content.
 
 CI runs unit + frontend tests on push, integration nightly.
 
@@ -639,20 +539,8 @@ same-group nodes into a single super-node.
   execution requires the host's Gradle wrapper, so the Docker mode is "extract from already-generated `dependencies`text
   via stdin." Useful for CI, not for primary local use.
 
-## 18. Roadmap
+## 18. Open questions deferred to implementation
 
-| Version | Scope                                                                                                   |
-|---------|---------------------------------------------------------------------------------------------------------|
-| 0.1.0   | Text adapter, deps.dev enrichment, single configuration, Cytoscape UI, detail panel without "why"       |
-| 0.2.0   | Multi-configuration filtering, version-conflict highlighting, on-demand `dependencyInsight` "why" panel |
-| 0.3.0   | Init-script adapter, OSV.dev advisory overlay, license aggregation report tab                           |
-| 0.4.0   | Module-isolated views, "diff two graphs" mode for PR review, static export to standalone HTML           |
-| 1.0.0   | Stable schema, documented adapter SDK for third-party adapters, full Playwright E2E suite               |
-
-## 19. Open questions deferred to implementation
-
-- Should `runtimeClasspath` be the default, or auto-detect (`runtimeClasspath` if Java/Kotlin, `releaseRuntimeClasspath`
-  if Android)? — Likely both, with Android detection.
 - Static HTML export format: single file with embedded JSON, or self-contained zip with assets? — Decide in 0.4.
 - Gradle version-catalog integration (`libs.versions.toml`): worth surfacing alias names in the UI? — Probably yes,
   deferred to 0.3.
