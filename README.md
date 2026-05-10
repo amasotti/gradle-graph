@@ -1,14 +1,17 @@
 # gradle-graph
 
-Interactive visualizer for the **external dependency graph** of a Gradle/Kotlin project. CLI parses `./gradlew dependencies`, enriches each `group:artifact:version` with metadata (deps.dev → Maven Central POM → local Gradle cache), and serves a Vue 3 + Cytoscape.js dashboard on `http://127.0.0.1:7777`.
+Interactive visualizer for the **external dependency graph** of a Gradle/Kotlin project. CLI parses
+`./gradlew dependencies`, enriches each `group:artifact:version` with metadata (deps.dev → Maven Central POM → local
+Gradle cache), and serves a Vue 3 + Cytoscape.js dashboard on `http://127.0.0.1:7777`.
 
-> **Status:** MVP (v0.1.0). Single-config text adapter, deps.dev enrichment, force-directed graph with detail panel. See `specs/PLAN.md` for roadmap.
+> **Status:** MVP (v0.1.0). Single-config text adapter, deps.dev enrichment, force-directed graph with detail panel. See
+`specs/PLAN.md` for roadmap.
 
 ---
 
 ## Requirements
 
-- Node.js ≥ 20
+- Node.js ≥ 24
 - pnpm 11 (`corepack enable` works)
 - A Gradle project with a working `./gradlew` (Gradle 6.x–9.x)
 
@@ -44,9 +47,32 @@ gradle-graph [path] [options]
 
 A `.gradle-graph.json` / `.gradle-graph.yml` at the project root supplies defaults; CLI flags override.
 
+#### Useful Gradle configurations
+
+The `-c` flag accepts any Gradle configuration name. Useful ones beyond the default:
+
+| Configuration          | What it shows                                                              |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `runtimeClasspath`     | What ships at runtime — the default                                        |
+| `compileClasspath`     | Compile-time deps only; excludes runtime-only libs (JDBC drivers, Logback) |
+| `testRuntimeClasspath` | Runtime + test deps (JUnit, MockK, Testcontainers)                         |
+| `testCompileClasspath` | Test compile surface; useful to audit test-scoped API exposure             |
+| `annotationProcessor`  | Kapt/APT processors only — often surprisingly large                        |
+
+You can pass multiple configurations at once. The graph then shows all of them, and the configuration dropdown in the UI lets you switch between views:
+
+```bash
+# See runtime vs test surface side-by-side
+gradle-graph . -c runtimeClasspath testRuntimeClasspath
+
+# Audit annotation processor overhead
+gradle-graph . -c annotationProcessor
+```
+
 #### Projects with secrets or custom env
 
-Some projects need env vars injected before Gradle can resolve dependencies (e.g. private artifact repos). Use `--gradle-cmd`:
+Some projects need env vars injected before Gradle can resolve dependencies (e.g. private artifact repos). Use
+`--gradle-cmd`:
 
 ```bash
 # Doppler secret injection
@@ -87,7 +113,8 @@ What you should see:
 - Browser auto-opens (skip with `--no-open`)
 - Force-directed graph renders, modules in **teal**, direct deps in **blue**, transitives in **slate gray**
 - **Top bar:** project name, configuration dropdown, search box, node/edge counts
-- **Click a node:** right panel populates with description, license, repo, homepage, published date, configurations, in-degree, depth
+- **Click a node:** right panel populates with description, license, repo, homepage, published date, configurations,
+  in-degree, depth
 - **Filter / search:** typing filters the graph; switching configuration narrows visibility
 - **Empty selection:** right panel shows project summary (nodes / edges / conflicts / configurations)
 
@@ -131,7 +158,8 @@ Wire format: `specs/SPECS.md §7.2`.
 
 - [ ] CLI exits 0 with `--help`
 - [ ] `pnpm test` → 130 passing
-- [ ] CLI run against a real project: graph renders within budget (cold parse + enrich, 250 nodes < 8s — `specs/SPECS.md §16`)
+- [ ] CLI run against a real project: graph renders within budget (cold parse + enrich, 250 nodes < 8s —
+  `specs/SPECS.md §16`)
 - [ ] Clicking a node populates the detail panel
 - [ ] `--json` prints valid JSON; `jq '.elements.nodes | length' > 0`
 - [ ] `--offline` works without internet (uses local Gradle cache POMs)
@@ -154,17 +182,18 @@ See `AGENTS.md` for working conventions and `specs/SPECS.md` for the full design
 
 ## Scripts
 
-| Script                                      | What                                             |
-| ------------------------------------------- | ------------------------------------------------ |
-| `pnpm install`                              | install workspace deps                           |
-| `pnpm build`                                | shared → ui → embed UI dist into CLI → cli       |
-| `pnpm test`                                 | unit + component tests                           |
-| `pnpm test:integration`                     | integration tests (gated by `INTEGRATION=1`)     |
-| `pnpm typecheck`                            | builds shared, then `tsc --noEmit` across packages |
-| `pnpm lint` / `pnpm format` / `pnpm check` | Biome v2                                         |
+| Script                                     | What                                               |
+|--------------------------------------------|----------------------------------------------------|
+| `pnpm install`                             | install workspace deps                             |
+| `pnpm build`                               | shared → ui → embed UI dist into CLI → cli         |
+| `pnpm test`                                | unit + component tests                             |
+| `pnpm test:integration`                    | integration tests (gated by `INTEGRATION=1`)       |
+| `pnpm typecheck`                           | builds shared, then `tsc --noEmit` across packages |
+| `pnpm lint` / `pnpm format` / `pnpm check` | Biome v2                                           |
 
 ---
 
 ## Roadmap
 
-`specs/PLAN.md` — phases 11–18 cover multi-config + conflict highlighting, `dependencyInsight` "why" panel, init-script adapter, OSV advisories, license report, module-isolated views, static HTML export, Playwright E2E.
+`specs/PLAN.md` — phases 11–18 cover multi-config + conflict highlighting, `dependencyInsight` "why" panel, init-script
+adapter, OSV advisories, license report, module-isolated views, static HTML export, Playwright E2E.

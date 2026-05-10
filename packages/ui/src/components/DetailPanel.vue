@@ -58,7 +58,22 @@ function fmtDate(s?: string): string {
     <div v-else class="space-y-3">
       <header>
         <h2 class="text-lg font-semibold break-words">{{ node.artifact }}</h2>
-        <p class="text-xs text-slate-500 break-all">{{ node.group }} — {{ node.selectedVersion }}</p>
+        <p class="text-xs text-slate-500 break-all">{{ node.group }}</p>
+        <div class="flex items-center gap-2 mt-1 text-sm">
+          <span>{{ node.selectedVersion }}</span>
+          <span
+            v-if="node.latestVersion && node.latestVersion !== node.selectedVersion"
+            class="inline-flex items-center gap-1 text-xs bg-yellow-50 border border-yellow-300 text-yellow-800 rounded px-1.5 py-0.5"
+          >
+            ↑ {{ node.latestVersion }} available
+          </span>
+          <span
+            v-else-if="node.latestVersion"
+            class="inline-flex items-center gap-1 text-xs bg-green-50 border border-green-200 text-green-700 rounded px-1.5 py-0.5"
+          >
+            ✓ up to date
+          </span>
+        </div>
       </header>
 
       <p v-if="meta?.description" class="text-sm text-slate-700">

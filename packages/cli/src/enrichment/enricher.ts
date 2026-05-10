@@ -2,7 +2,8 @@ import type { GraphNode, NodeMetadata } from '@gradle-graph/shared'
 import pLimit from 'p-limit'
 import { logger } from '../util/logger.js'
 import { readCache, writeCache } from './cache.js'
-import { fetchDepsDev } from './deps-dev.js'
+import { readLatestCache, writeLatestCache } from './cache-latest.js'
+import { fetchDepsDev, fetchLatestVersion } from './deps-dev.js'
 import { parsePomXml, readLocalPom } from './pom-cache.js'
 
 const CONCURRENCY = 8
@@ -43,8 +44,21 @@ async function enrichOne(node: GraphNode, opts: EnrichmentOpts): Promise<void> {
   }
 
   if (!opts.offline) {
-    // 3. deps.dev
-    const depsDev = await fetchDepsDev(group, artifact, version)
+    // 3. deps.dev — fetch metadata + latest version in parallel
+    const cached = await readLatestCache(group, artifact)
+    const [depsDev, latestFromApi] = await Promise.all([
+      fetchDepsDev(group, artifact, version),
+      cached !== undefined ? Promise.resolve(cached) : fetchLatestVersion(group, artifact),
+    ])
+
+    const latest = cached ?? latestFromApi
+    if (latest !== undefined) {
+      node.latestVersion = latest
+      if (latestFromApi !== undefined && cached === undefined) {
+        void writeLatestCache(group, artifact, latest)
+      }
+    }
+
     if (depsDev) {
       node.metadata = depsDev
       await writeCache(group, artifact, version, depsDev)

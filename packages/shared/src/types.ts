@@ -45,6 +45,7 @@ export interface GraphNode {
   configurations: string[]
   depth: number
   metadata: MetadataResult
+  latestVersion?: string
 }
 
 export interface GraphEdge {
@@ -107,6 +108,7 @@ export interface CytoscapeNodeData {
   version: string
   isModule: boolean
   hasConflict: boolean
+  isOutdated: boolean
   depth: number
   configurations: string[]
   weight: number // in-degree; used for node sizing

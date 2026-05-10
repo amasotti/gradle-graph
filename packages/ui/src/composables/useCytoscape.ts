@@ -38,8 +38,12 @@ const STYLE: cytoscape.StylesheetStyle[] = [
     style: { 'background-color': '#2563eb' },
   },
   {
+    selector: 'node[?isOutdated]',
+    style: { 'border-width': 2, 'border-color': '#eab308', 'border-style': 'dashed' },
+  },
+  {
     selector: 'node[?hasConflict]',
-    style: { 'border-width': 3, 'border-color': '#ea580c' },
+    style: { 'border-width': 3, 'border-color': '#ea580c', 'border-style': 'solid' },
   },
   {
     selector: 'node:selected',

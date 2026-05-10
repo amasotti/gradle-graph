@@ -10,6 +10,15 @@ interface DepsDevVersionResponse {
   links?: { homepage?: string; repo?: string }
 }
 
+interface DepsDevPackageVersion {
+  versionKey?: { version?: string }
+  isDefault?: boolean
+}
+
+interface DepsDevPackageResponse {
+  versions?: DepsDevPackageVersion[]
+}
+
 export async function fetchDepsDev(
   group: string,
   artifact: string,
@@ -26,6 +35,25 @@ export async function fetchDepsDev(
     return mapToMetadata(data)
   } catch (err) {
     logger.debug({ err, url }, 'deps.dev fetch failed')
+    return undefined
+  }
+}
+
+export async function fetchLatestVersion(
+  group: string,
+  artifact: string
+): Promise<string | undefined> {
+  const url = `${BASE}/systems/maven/packages/${encodeURIComponent(`${group}:${artifact}`)}`
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) })
+    if (!res.ok) {
+      logger.debug({ status: res.status, url }, 'deps.dev package returned non-200')
+      return undefined
+    }
+    const data = (await res.json()) as DepsDevPackageResponse
+    return data.versions?.find((v) => v.isDefault)?.versionKey?.version
+  } catch (err) {
+    logger.debug({ err, url }, 'deps.dev package fetch failed')
     return undefined
   }
 }

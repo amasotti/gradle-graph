@@ -5,16 +5,21 @@ vi.mock('../../src/enrichment/cache.js', () => ({
   readCache: vi.fn(),
   writeCache: vi.fn().mockResolvedValue(undefined),
 }))
+vi.mock('../../src/enrichment/cache-latest.js', () => ({
+  readLatestCache: vi.fn().mockResolvedValue(undefined),
+  writeLatestCache: vi.fn().mockResolvedValue(undefined),
+}))
 vi.mock('../../src/enrichment/pom-cache.js', () => ({
   readLocalPom: vi.fn(),
   parsePomXml: vi.fn(),
 }))
 vi.mock('../../src/enrichment/deps-dev.js', () => ({
   fetchDepsDev: vi.fn(),
+  fetchLatestVersion: vi.fn().mockResolvedValue(undefined),
 }))
 
 import { readCache, writeCache } from '../../src/enrichment/cache.js'
-import { fetchDepsDev } from '../../src/enrichment/deps-dev.js'
+import { fetchDepsDev, fetchLatestVersion } from '../../src/enrichment/deps-dev.js'
 import { enrichNodes } from '../../src/enrichment/enricher.js'
 import { parsePomXml, readLocalPom } from '../../src/enrichment/pom-cache.js'
 
@@ -22,6 +27,7 @@ const readCacheMock = vi.mocked(readCache)
 const writeCacheMock = vi.mocked(writeCache)
 const readLocalPomMock = vi.mocked(readLocalPom)
 const fetchDepsDevMock = vi.mocked(fetchDepsDev)
+const fetchLatestVersionMock = vi.mocked(fetchLatestVersion)
 const parsePomXmlMock = vi.mocked(parsePomXml)
 
 function makeNode(overrides: Partial<GraphNode> = {}): GraphNode {

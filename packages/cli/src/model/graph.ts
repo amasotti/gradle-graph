@@ -124,6 +124,10 @@ export function toCytoscape(graph: Graph): CytoscapeGraph {
       version: node.selectedVersion,
       isModule: node.isModule,
       hasConflict: node.hasVersionConflict,
+      isOutdated:
+        node.latestVersion !== undefined &&
+        node.latestVersion !== node.selectedVersion &&
+        !node.isModule,
       depth: node.depth,
       configurations: node.configurations,
       weight: inDegree.get(node.id) ?? 0,
