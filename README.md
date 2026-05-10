@@ -20,8 +20,8 @@ No sign-up. No telemetry. Nothing leaves your machine except metadata lookups to
 
 ## Requirements
 
-- Node.js ≥ 24, pnpm 11 (`corepack enable`)
-- A Gradle project with a working `./gradlew` (Gradle 6–9)
+- Node.js ≥ 20, pnpm 11 (`corepack enable`)
+- A Gradle project with a working `./gradlew` (Gradle 8+ assumed)
 
 ---
 
