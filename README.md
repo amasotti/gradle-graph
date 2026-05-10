@@ -1,5 +1,10 @@
 # gradle-graph
 
+[![CI](https://github.com/amasotti/gradle-graph/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/amasotti/gradle-graph/actions/workflows/ci.yml)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-workspace-f69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
+
 <p align="center">
   <img src="docs/banner.svg" alt="gradle-graph banner" width="100%"/>
 </p>

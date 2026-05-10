@@ -32,6 +32,15 @@
   },
   "overrides": [
     {
+      "includes": ["**/*.generated.ts"],
+      "formatter": {
+        "enabled": false
+      },
+      "linter": {
+        "enabled": false
+      }
+    },
+    {
       "includes": ["**/*.vue"],
       "linter": {
         "rules": {
