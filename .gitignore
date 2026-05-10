@@ -21,3 +21,7 @@ packages/cli/ui-dist/
 
 docs/DISTRIBUTION.md
 artifacts/
+
+# Generated files (build artifacts, not source)
+*.generated.ts
+*.generated.js
