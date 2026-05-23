@@ -12,21 +12,21 @@
   },
   "dependencies": {
     "@gradle-graph/shared": "workspace:*",
-    "cytoscape": "^3.0.0",
+    "cytoscape": "^3.33.4",
     "cytoscape-fcose": "^2.0.0",
     "pinia": "^3.0.4",
     "vue": "^3.0.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.0",
-    "@vitejs/plugin-vue": "^6.0.6",
+    "@vitejs/plugin-vue": "^6.0.7",
     "@vue/test-utils": "^2.4.10",
     "happy-dom": "^15.11.7",
-    "postcss": "^8.5.14",
+    "postcss": "^8.5.15",
     "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3",
-    "vite": "^8.0.11",
-    "vitest": "^4.1.5",
-    "vue-tsc": "^3.2.8"
+    "vite": "^8.0.14",
+    "vitest": "^4.1.7",
+    "vue-tsc": "^3.3.1"
   }
 }
